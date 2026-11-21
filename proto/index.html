@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>漆をとってみる（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;600;800&family=Shippori+Mincho:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body data-season="shoka">
+<div class="app">
+  <header class="top">
+    <h1 class="season" id="season">初夏</h1>
+    <div class="status">
+      <p class="round" id="round">初辺　一回目</p>
+      <p class="taka">タカッポ <span class="num" id="grams">0.0</span> g</p>
+    </div>
+    <div class="mode" role="group" aria-label="表示の切り替え">
+      <button type="button" data-mode="2d" aria-pressed="true">絵</button>
+      <button type="button" data-mode="3d" aria-pressed="false">立体</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <canvas id="c2d" aria-label="ウルシの幹（絵）"></canvas>
+    <div id="v3d" hidden></div>
+    <p id="loading" class="loading" hidden>立体を読み込んでいます</p>
+  </main>
+
+  <section class="guide" aria-live="polite">
+    <p id="msg"></p>
+    <p id="feedback" class="fb"></p>
+    <button type="button" id="finish" class="textbtn" hidden>すくい終える</button>
+  </section>
+
+  <nav class="tools" aria-label="道具">
+    <button type="button" class="tool" data-tool="kama" aria-pressed="true">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40 L26 20" /><path d="M26 20 C30 10 40 8 42 14 C36 13 31 16 29 22" /></svg>
+      <span>カマ</span><small>削る</small>
+    </button>
+    <button type="button" class="tool" data-tool="kanna" aria-pressed="false">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40 L28 18" /><path d="M28 18 C30 12 36 12 37 17 C34 15 31 16 30 19" /><path d="M28 18 L38 8" /></svg>
+      <span>カンナ</span><small>彫る</small>
+    </button>
+    <button type="button" class="tool" data-tool="hera" aria-pressed="false">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40 L30 18" /><path d="M30 18 L40 10 L42 14 L33 21 Z" /></svg>
+      <span>ヘラ</span><small>すくう</small>
+    </button>
+  </nav>
+
+  <section class="result" id="result" hidden>
+    <p class="r-head">この回で採れた漆</p>
+    <p class="r-num"><span class="num" id="rGrams">0.0</span> g</p>
+    <p class="r-sub">ここまでの合計 <span id="rTotal">0.0</span> g　／　本物は1本の木から1年で約180〜200g</p>
+    <p id="rQuality"></p>
+    <p id="rNote" class="r-note"></p>
+    <p id="rNext"></p>
+    <div class="r-btns">
+      <button type="button" id="next" class="primary">4日後へ</button>
+      <button type="button" id="again" class="textbtn">この回をやり直す</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
