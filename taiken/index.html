@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>漆をとってみる</title>
+<meta name="description" content="15年育った一本のウルシの木の、最後の一年。漆を採り、木を伐り、次の芽を選ぶまでを体験します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;600;800&family=Shippori+Mincho:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body data-season="shoka">
+<div class="app">
+  <header class="top">
+    <h1 class="season" id="season">初夏</h1>
+    <div class="status">
+      <p class="round" id="round">漆をとってみる</p>
+      <p class="taka">タカッポ <span class="num" id="grams">0.0</span> g</p>
+      <div class="health" id="health" hidden><span class="health-label">木の元気</span><span class="health-track"><span class="health-bar" id="healthBar"></span></span></div>
+    </div>
+    <div class="side">
+      <div class="mode" role="group" aria-label="表示の切り替え">
+        <button type="button" data-mode="2d" aria-pressed="true">絵</button>
+        <button type="button" data-mode="3d" aria-pressed="false">立体</button>
+      </div>
+    </div>
+    <div class="side-row">
+      <button type="button" id="menuOpen" class="textbtn small">場面を選ぶ</button>
+      <button type="button" id="sound" class="textbtn small" aria-pressed="true">音あり</button>
+      <a class="textbtn small" href="../shiru/">漆について</a>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="c2d" aria-label="体験の場面（絵）"></canvas>
+    <div id="v3d" hidden></div>
+    <div class="taka-box" id="takaBox" hidden>
+      <div class="tube" aria-hidden="true"><div class="fill" id="takaFill"></div><div class="aim" id="takaAim"><span>目安</span></div></div>
+      <p class="t-label">タカッポ</p>
+      <p class="t-num"><span id="takaG">0.0</span> g</p>
+    </div>
+    <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+    <p id="loading" class="loading" hidden>立体を読み込んでいます</p>
+  </main>
+
+  <section class="guide" aria-live="polite">
+    <p id="msg"></p>
+    <p id="feedback" class="fb"></p>
+    <button type="button" id="action" class="textbtn" hidden></button>
+  </section>
+
+  <nav class="tools" id="tools" aria-label="道具" hidden></nav>
+
+  <section class="intro" id="intro" hidden>
+    <h2 class="intro-title">漆をとってみる</h2>
+    <div class="intro-body">
+      <p class="intro-lead">15年育った一本のウルシの木の、最後の一年。</p>
+      <p class="intro-try">上の幹の溝から、乳白色の漆がにじんでいます。指で溝をなぞって、すくってみてください。</p>
+      <p>初夏から秋まで漆を採り、冬に木を伐り、春に次の木になる芽を選びます。12〜15分ほど。章ごとに、途中から続けられます。</p>
+      <p class="intro-note">漆は肌に付くと、かぶれることがあります。職人は肌を出さずに作業します。</p>
+      <div class="intro-btns">
+        <button type="button" id="resume" class="primary" hidden></button>
+        <button type="button" id="begin" class="primary">はじめから</button>
+        <button type="button" id="menuOpen2" class="textbtn">場面を選んで遊ぶ</button>
+        <a class="textbtn" href="../shiru/">漆について読む</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu" id="menu" hidden aria-label="場面を選ぶ">
+    <p class="menu-head">一年を通して遊ぶ</p>
+    <div class="menu-btns">
+      <button type="button" id="menuResume" class="primary" hidden>続きから</button>
+      <button type="button" id="menuBegin" class="textbtn">はじめから</button>
+    </div>
+    <p class="menu-head">場面を選んで練習する</p>
+    <p class="menu-note">季節や作業を選んで、その場面だけを遊べます。一年の記録には入りません。</p>
+    <div class="menu-list" id="menuList"></div>
+    <button type="button" id="menuClose" class="textbtn">閉じる</button>
+  </section>
+
+  <section class="sheet" id="sheet" hidden aria-live="polite">
+    <p class="s-rank" id="sRank" hidden></p>
+    <p class="s-word" id="sWord" hidden></p>
+    <p class="s-head" id="sHead"></p>
+    <p class="s-num" id="sNum"><span class="num" id="sGrams"></span> g</p>
+    <div class="s-lines" id="sLines"></div>
+    <div class="s-btns">
+      <button type="button" id="sPrimary" class="primary"></button>
+      <button type="button" id="sSecondary" class="textbtn" hidden></button>
+    </div>
+  </section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

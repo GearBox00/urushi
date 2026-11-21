@@ -1,0 +1,174 @@
+/* 値はすべて DESIGN.md から。ここに無い値を足すときは、先に DESIGN.md を直す */
+:root {
+  --nama: #F1EBDD;   /* 生漆 */
+  --katsu: #6B4A2B;  /* 褐漆 */
+  --ame: #A8692E;    /* 飴色 */
+  --sumi: #2A2622;   /* 墨 */
+  --hi: #6E6358;     /* 樹皮 */
+  --shu: #B5442C;    /* 朱：注意だけ */
+  --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi);
+  --line: rgba(110, 99, 88, 0.4);
+  --mincho: 'Shippori Mincho', serif;
+  --mincho-b: 'Shippori Mincho B1', serif;
+  --ui: 'BIZ UDPGothic', sans-serif;
+}
+body[data-season="shoka"]  { --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi); }
+body[data-season="seika"]  { --bg: #22301E; --main: #4F6E3A; --ink: var(--nama); --line: rgba(241, 235, 221, 0.3); }
+body[data-season="aki"]    { --bg: #EADFC8; --main: #A87C3C; --ink: var(--sumi); }
+body[data-season="fuyu"]   { --bg: #F3F2EE; --main: #8A8F94; --ink: var(--sumi); }
+body[data-season="mebuki"] { --bg: #EEF1E2; --main: #A7BF6A; --ink: var(--sumi); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--mincho); font-size: 16px; line-height: 1.9;
+  transition: background-color 1.2s ease, color 1.2s ease;
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+
+.app {
+  height: 100dvh; max-width: 640px; margin: 0 auto;
+  display: grid; grid-template-rows: auto 1fr auto auto;
+  position: relative; overflow: hidden;
+}
+
+/* 上：季節の名（縦書き）・場面の名・タカッポ・切り替え */
+.top {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 16px;
+  padding: 8px 20px 8px; border-bottom: 1px solid var(--line);
+}
+.season {
+  writing-mode: vertical-rl; margin: 0; min-height: 80px;
+  font-family: var(--mincho-b); font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.08em;
+}
+.season.long { font-size: 28px; }
+.status { padding-top: 4px; min-width: 0; }
+.round { font-family: var(--mincho-b); font-weight: 600; font-size: 20px; line-height: 1.4; }
+.taka { font-size: 14px; color: inherit; }
+.health { display: flex; align-items: center; gap: 8px; font-family: var(--ui); font-size: 12px; line-height: 1.6; }
+.health-track { position: relative; width: 96px; height: 4px; background: var(--line); }
+.health-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--main); transition: width 0.4s ease; }
+body[data-season="seika"] .health-bar { background: var(--nama); }
+.health.low .health-bar { background: var(--shu); }
+body[data-season="seika"] .health.low .health-bar { background: #E0806A; }
+.num { font-family: var(--mincho-b); font-weight: 500; font-size: 24px; color: var(--ame); }
+body[data-season="seika"] .num { color: var(--nama); }
+.side { display: grid; justify-items: end; gap: 0; }
+.side-row { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 16px; margin-top: -8px; }
+.textbtn.small { font-size: 12px; min-height: 32px; padding: 4px 0; color: inherit; }
+.mode { display: flex; border: 1px solid var(--line); border-radius: 2px; margin-top: 6px; }
+.mode button { background: none; border: 0; padding: 4px 12px; font-family: var(--ui); font-size: 14px; min-height: 40px; }
+.mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* 場面 */
+.stage { position: relative; min-height: 0; touch-action: none; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+#c2d, #v3d { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.loading { position: absolute; left: 20px; bottom: 16px; font-family: var(--ui); font-size: 14px; }
+
+/* 案内 */
+.guide { padding: 12px 20px 8px; border-top: 1px solid var(--line); min-height: 112px; }
+#msg { font-family: var(--ui); font-size: 14px; line-height: 1.7; }
+.fb { font-family: var(--ui); font-size: 14px; font-weight: 700; line-height: 1.7; margin-top: 4px; }
+.fb[data-level="danger"] { color: var(--shu); }
+body[data-season="seika"] .fb[data-level="danger"] { color: #E0806A; }
+.fb[data-level="good"] { color: var(--main); }
+body[data-season="shoka"] .fb[data-level="good"],
+body[data-season="mebuki"] .fb[data-level="good"] { color: #4F6E3A; }
+body[data-season="fuyu"] .fb[data-level="good"] { color: var(--sumi); }
+body[data-season="seika"] .fb[data-level="good"] { color: var(--nama); }
+.textbtn {
+  background: none; border: 0; padding: 8px 0; min-height: 40px;
+  font-family: var(--ui); font-size: 14px; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px;
+}
+#action { font-weight: 700; }
+
+/* 道具 */
+.tools {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  padding: 0 0 env(safe-area-inset-bottom);
+}
+.tool {
+  background: none; border: 0; border-right: 1px solid var(--line); border-radius: 0;
+  padding: 8px 4px 10px; min-height: 88px;
+  display: grid; justify-items: center; gap: 0; position: relative;
+}
+.tool:last-child { border-right: 0; }
+.tool svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.tool span { font-family: var(--mincho-b); font-weight: 600; font-size: 16px; line-height: 1.3; }
+.tool small { font-family: var(--ui); font-size: 12px; line-height: 1.3; color: var(--hi); }
+body[data-season="seika"] .tool small { color: rgba(241, 235, 221, 0.7); }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.tool[aria-pressed="true"] small, body[data-season="seika"] .tool[aria-pressed="true"] small { color: inherit; }
+.tool.need::after { content: ''; position: absolute; left: 20%; right: 20%; top: 0; height: 3px; background: var(--main); }
+
+/* はじめに：右に縦書きの題、左に本文（中央の大見出しは使わない） */
+.intro {
+  /* 幹（場面）は見せたまま、下の案内と道具の場所に重ねる。上の帯（絵・立体の切り替え）も覆わない */
+  grid-area: 3 / 1 / 5 / 2; z-index: 3; min-height: 0; max-height: 60dvh;
+  background: var(--bg); border-top: 1px solid var(--ink); display: grid; grid-template-columns: 1fr auto; gap: 16px;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto;
+}
+.intro-title {
+  grid-column: 2; grid-row: 1; writing-mode: vertical-rl; margin: 0;
+  font-family: var(--mincho-b); font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.08em;
+}
+.intro-body { grid-column: 1; grid-row: 1; display: grid; gap: 8px; align-content: start; font-size: 14px; line-height: 1.8; }
+.intro-lead { font-family: var(--mincho-b); font-weight: 600; font-size: 20px; line-height: 1.5; }
+.intro-try { font-family: var(--ui); font-weight: 700; font-size: 14px; }
+.intro-time, .intro-mode { font-family: var(--ui); font-size: 14px; color: var(--hi); }
+.intro-note { font-size: 14px; border-left: 2px solid var(--shu); padding-left: 12px; }
+.intro-btns { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin-top: 8px; }
+
+/* 1回ごとの結果・場面の区切り */
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  background: var(--bg); border-top: 1px solid var(--ink);
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height: 80%; overflow-y: auto;
+}
+.s-rank { font-family: var(--mincho-b); font-weight: 800; font-size: 28px; line-height: 1.3; }
+.s-word { font-size: 16px; line-height: 1.7; margin: 4px 0 12px; }
+.s-head { font-family: var(--mincho-b); font-weight: 600; font-size: 20px; line-height: 1.5; }
+.s-num .num { font-size: 56px; font-weight: 800; line-height: 1.2; }
+.s-lines { display: grid; gap: 8px; margin-top: 8px; font-size: 15px; }
+.sheet.final .s-lines p:first-child { font-family: var(--mincho-b); font-weight: 500; font-size: 16px; }
+.s-btns { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin-top: 16px; }
+.primary {
+  background: var(--ink); color: var(--bg); border: 0; border-radius: 2px;
+  padding: 8px 24px; min-height: 48px; font-family: var(--mincho-b); font-weight: 600; font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+
+/* タカッポ（漆をためる筒）：ビーカーのような目盛りが下から上がる（DESIGN.md 5-1 の4） */
+.taka-box { position: absolute; left: 12px; bottom: 12px; z-index: 2; width: 64px; display: grid; justify-items: center; gap: 2px;
+  background: var(--bg); border: 1px solid var(--line); padding: 8px 6px 6px; }
+.taka-box.ready { border-color: var(--ame); outline: 2px solid var(--ame); }
+.tube { position: relative; width: 26px; height: 72px; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 2px 2px;
+  background: repeating-linear-gradient(to top, transparent 0 14px, var(--line) 14px 15px); }
+.tube .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--nama); border-top: 1px solid var(--katsu); transition: height 0.5s ease-out; }
+.tube .aim { position: absolute; left: -6px; right: -6px; height: 0; border-top: 2px dashed var(--ame); }
+.tube .aim span { position: absolute; right: -2px; top: -16px; font-family: var(--ui); font-size: 10px; color: var(--ame); }
+.t-label { font-family: var(--mincho-b); font-weight: 600; font-size: 12px; line-height: 1.4; }
+.t-num { font-family: var(--ui); font-size: 12px; line-height: 1.2; }
+body[data-season="seika"] .tube .aim span { color: var(--nama); }
+@media (prefers-reduced-motion: reduce) { .tube .fill { transition: none; } }
+
+/* 場面を選ぶ */
+.menu { grid-area: 2 / 1 / 5 / 2; z-index: 4; background: var(--bg); padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.menu-head { font-family: var(--mincho-b); font-weight: 600; font-size: 20px; margin-top: 16px; }
+.menu-note { font-family: var(--ui); font-size: 13px; color: var(--hi); }
+body[data-season="seika"] .menu-note { color: inherit; }
+.menu-btns { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+.menu-list { display: grid; border-top: 1px solid var(--line); }
+.menu-item { display: grid; grid-template-columns: 72px 1fr; align-items: center; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line);
+  min-height: 52px; padding: 8px 0; }
+.m-season { font-family: var(--ui); font-size: 13px; color: var(--hi); }
+body[data-season="seika"] .m-season { color: inherit; }
+.m-name { font-family: var(--mincho-b); font-weight: 600; font-size: 17px; }

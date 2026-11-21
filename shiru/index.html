@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>漆について</title>
+<meta name="description" content="漆はウルシの木の樹液です。湿気で固まる仕組み、9000年の歴史、漆を採る一年、いまの国産漆、かぶれについてをまとめました。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;600;800&family=Shippori+Mincho:wght@400&display=swap" rel="stylesheet">
+<style>
+/* 値はすべて DESIGN.md から（読み物：季節の名を左に縦書き、本文はその右。カードは使わない） */
+:root {
+  --nama: #F1EBDD; --katsu: #6B4A2B; --ame: #A8692E; --sumi: #2A2622; --hi: #6E6358; --shu: #B5442C;
+  --line: rgba(110, 99, 88, 0.4);
+  --mincho: 'Shippori Mincho', serif; --mincho-b: 'Shippori Mincho B1', serif; --ui: 'BIZ UDPGothic', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #E9EEDC; color: var(--sumi); font-family: var(--mincho); font-size: 16px; line-height: 1.9; -webkit-text-size-adjust: 100%; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px; }
+p { margin: 0 0 16px; }
+.page { max-width: 640px; margin: 0 auto; padding: 24px 20px 96px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 8px; font-family: var(--ui); font-size: 14px; }
+.top a { min-height: 40px; display: inline-flex; align-items: center; }
+.head { display: grid; grid-template-columns: auto 1fr; gap: 16px; margin: 48px 0 48px; }
+.head h1 { writing-mode: vertical-rl; margin: 0; font-family: var(--mincho-b); font-weight: 800; font-size: 56px; line-height: 1; letter-spacing: 0.08em; }
+.head .lead { font-family: var(--mincho-b); font-weight: 600; font-size: 20px; line-height: 1.7; align-self: end; margin: 0; }
+section { display: grid; grid-template-columns: 40px 1fr; gap: 16px; margin-top: 96px; }
+section > .mark { writing-mode: vertical-rl; font-family: var(--mincho-b); font-weight: 800; font-size: 24px; line-height: 1; letter-spacing: 0.08em; color: var(--hi); }
+section h2 { font-family: var(--mincho-b); font-weight: 600; font-size: 24px; line-height: 1.5; margin: 0 0 16px; }
+.big { font-family: var(--mincho-b); font-weight: 500; font-size: 24px; color: var(--ame); }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 14px; line-height: 1.7; }
+th, td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
+th { font-family: var(--mincho-b); font-weight: 600; white-space: nowrap; }
+.note { font-family: var(--ui); font-size: 13px; color: var(--hi); line-height: 1.7; }
+.warn { border-left: 2px solid var(--shu); padding-left: 12px; }
+.go { margin-top: 96px; border-top: 1px solid var(--sumi); padding-top: 24px; }
+.go a.primary { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px; background: var(--sumi); color: #E9EEDC; text-decoration: none; border-radius: 2px; font-family: var(--mincho-b); font-weight: 600; }
+.src { margin-top: 96px; font-family: var(--ui); font-size: 12px; line-height: 1.7; color: var(--hi); }
+.src ol { padding-left: 20px; }
+.src li { margin-bottom: 8px; word-break: break-all; }
+@media (max-width: 420px) { section { grid-template-columns: 28px 1fr; gap: 12px; } section > .mark { font-size: 20px; } .head h1 { font-size: 44px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="top" aria-label="ページの移動">
+    <span>漆について</span>
+    <a href="../taiken/">漆をとってみる（体験）</a>
+  </nav>
+
+  <header class="head">
+    <h1>漆について</h1>
+    <p class="lead">漆は、ウルシの木の樹液です。<br>一本の木から一年に採れるのは、約200g。</p>
+  </header>
+
+  <section>
+    <span class="mark" aria-hidden="true">一</span>
+    <div>
+      <h2>漆は、木の樹液</h2>
+      <p>漆は、ウルシの木の樹液を精製した塗料です。器や工芸品、建物の塗装や、ものの接着に使われてきました。<sup>1</sup></p>
+      <p>漆は、傷を受けた木が身を守るために出す樹液だと説明されています（その仕組みは、まだ十分に確かめられていないとされます）。<sup>12</sup></p>
+      <p>採ったばかりの樹液は乳白色で、時間がたつと褐色を帯び、粘りが増して、かさぶたのように固まっていきます。<sup>10</sup></p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mark" aria-hidden="true">二</span>
+    <div>
+      <h2>乾くのではなく、湿気で固まる</h2>
+      <p>漆は、水分が飛んで乾くのではありません。主な成分のウルシオールが、酵素（ラッカーゼ）の働きでつながり合い、丈夫な膜になります。<sup>2</sup></p>
+      <p>固まりやすいのは、一般に気温20〜30℃・湿度75〜80%の条件とされています。<sup>2</sup> 表面が固まったあとも、完全に硬くなるまでには5〜6か月かかるとされています。<sup>3</sup></p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mark" aria-hidden="true">三</span>
+    <div>
+      <h2>樹液から、塗る漆へ</h2>
+      <table>
+        <tr><th>生漆（きうるし）</th><td>採った樹液から木くずを除いたもの。水分を約25%含みます。</td></tr>
+        <tr><th>透漆（すきうるし）</th><td>かき混ぜて均一にする「なやし」と、加熱して水分を飛ばす「くろめ」を経た、半透明の飴色の漆。</td></tr>
+        <tr><th>黒漆</th><td>鉄粉や水酸化鉄を加えて黒くした漆。</td></tr>
+        <tr><th>朱漆</th><td>ベンガラや辰砂などの赤い顔料を加えた漆。</td></tr>
+      </table>
+      <p class="note">出典 4</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mark" aria-hidden="true">四</span>
+    <div>
+      <h2>9000年の漆</h2>
+      <p>福井県の鳥浜貝塚から出たウルシの木材は、約12,600年前のものと測定されています。<sup>6</sup></p>
+      <p>漆を塗った製品で最も古いものの一つは、北海道の垣ノ島B遺跡の装身具で、約<span class="big">9,000</span>年前とされています。<sup>7</sup></p>
+      <p>17〜18世紀のヨーロッパでは、漆をまねた塗料や技法を「japan」「japanning」と呼びました。<sup>8</sup></p>
+      <p class="note">ウルシの木が日本にもともとあったのか、大陸から来たのかは、いまも議論が続いています。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mark" aria-hidden="true">五</span>
+    <div>
+      <h2>漆を採る一年</h2>
+      <p>植えてから15〜20年たった木から、漆を採ります。<sup>9 10</sup> 職人（掻き子）は6月から10月まで、同じ木に4日ごとに戻ってきて、少しずつ傷を付けていきます（四日山）。雨の日は掻きません。<sup>10</sup></p>
+      <table>
+        <tr><th>6月中旬</th><td>目立て。目印の短い傷を付けます。漆は採りません。</td></tr>
+        <tr><th>6月中旬〜7月中旬</th><td>初辺。乾きが早い初漆。量は少なめです。</td></tr>
+        <tr><th>7月下旬〜8月下旬</th><td>盛辺。量が最も多く、質の良い盛漆。</td></tr>
+        <tr><th>9月</th><td>末辺。量が減り、色が黒っぽくなる末漆。</td></tr>
+        <tr><th>10月</th><td>裏目掻き。木の半周ほどの長い傷。下地に使う漆を採ります。</td></tr>
+        <tr><th>11月から</th><td>伐採。根から出る芽を育てて、次の木にします。</td></tr>
+      </table>
+      <p>1本の木から1年で採れるのは、約<span class="big">180〜200</span>g。牛乳瓶1本分ほどです。<sup>9</sup></p>
+      <p>いまは、1年で掻き終えて木を伐る「殺し掻き」が主流です。伐った木の根から出た芽は、10〜15年ほどで、また漆を採れる木に育ちます。<sup>10 11</sup></p>
+      <p class="note">時期は青森県のマニュアルによります。地域や資料によって半月ほどの違いがあります。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mark" aria-hidden="true">六</span>
+    <div>
+      <h2>いまの国産漆</h2>
+      <p>2024年（令和6年）に国内で使われた漆は31.2トン。そのうち国内で採れたのは1.8トンで、約<span class="big">5.7</span>%です。残りの大部分は、中国から輸入されています。<sup>1</sup></p>
+      <p>国産の漆の多くは、岩手県北部（浄法寺のある二戸市のあたり）で採られています。</p>
+      <p>国宝や重要文化財の建造物の修理には、原則として国産の漆を使う方針が示されています。修理に必要な量は年に約2.2トンとされ、国内の生産量はまだ届いていません。</p>
+      <p class="note">文化庁の通知の原文は確認できていないため、方針が始まった年は書いていません（資料によって2014〜2018年と書き方が違います）。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mark" aria-hidden="true">七</span>
+    <div>
+      <h2>かぶれについて</h2>
+      <p class="warn">漆が肌に付くと、かぶれることがあります。ウルシオールによる、アレルギー性の皮膚炎です。マンゴーやカシューナッツ、ギンナンと反応し合うことがあります。</p>
+      <p>十分に固まった漆器は、通常はかぶれにくいとされています。ただし、まったくかぶれないと言い切れるものではありません。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mark" aria-hidden="true">八</span>
+    <div>
+      <h2>主な漆器の産地</h2>
+      <table>
+        <tr><th>輪島塗（石川）</th><td>珪藻土の「地の粉」を使った下地。工程は100以上。</td></tr>
+        <tr><th>山中漆器（石川）</th><td>ろくろで木を削り出す技術。</td></tr>
+        <tr><th>越前漆器（福井）</th><td>約1500年前に始まったと伝わる。業務用の漆器の大きな産地。</td></tr>
+        <tr><th>津軽塗（青森）</th><td>何度も塗り重ねて、研ぎ出す。</td></tr>
+        <tr><th>浄法寺塗（岩手）</th><td>天台寺の器が始まりとされる。国産漆の主な産地でもある。</td></tr>
+        <tr><th>会津塗（福島）</th><td>蒲生氏郷が職人を招いたのが始まりとされる。</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <div class="go">
+    <p>職人の一年を、指で体験できます。</p>
+    <a class="primary" href="../taiken/">漆をとってみる</a>
+  </div>
+
+  <div class="src">
+    <p>出典（2026年11月に確認）</p>
+    <ol>
+      <li>林野庁「令和7年度 森林・林業白書」 https://www.rinya.maff.go.jp/j/kikaku/hakusyo/r7hakusyo_h/all/chap2_2_2.html</li>
+      <li>東京文化財研究所「保存科学」55号 https://www.tobunken.go.jp/ccr/pdf/55/5502.pdf</li>
+      <li>東京文化財研究所「保存科学」58号 https://www.tobunken.go.jp/ccr/pdf/58/5808.pdf</li>
+      <li>東京文化財研究所「保存科学」62号 https://www.tobunken.go.jp/ccr/pdf/62/6210.pdf</li>
+      <li>総合地球環境学研究所 冊子 Resilient2 https://www.chikyu.ac.jp/fooddiversity/newsletter/file/Resilient2.pdf</li>
+      <li>『植生史研究』21巻2号（2012年） https://www.jstage.jst.go.jp/article/hisbot/21/2/21_67/_article/-char/ja</li>
+      <li>国立歴史民俗博物館 研究報告225集 https://rekihaku.repo.nii.ac.jp/record/2733/files/kenkyuhokoku_225_06.pdf</li>
+      <li>大阪大学（2002年）の論文 https://doi.org/10.18910/52819</li>
+      <li>農林水産省 aff 2022年11月号 https://www.maff.go.jp/j/pr/aff/2211/spe1_02.html</li>
+      <li>青森県「ウルシ林造成技術マニュアル」 https://www.pref.aomori.lg.jp/soshiki/nourin/ch-nosui/files/urusi_manyuaru.pdf</li>
+      <li>岩手県 林業普及現地情報 2024-25号 https://www2.pref.iwate.jp/~hp1017/fukyu/PDF/2024-25.pdf</li>
+      <li>国立歴史民俗博物館 研究報告225集 https://rekihaku.repo.nii.ac.jp/record/2732/files/kenkyuhokoku_225_05.pdf</li>
+    </ol>
+    <p>このサイトは、自社の企画として作っています。</p>
+  </div>
+</div>
+</body>
+</html>
