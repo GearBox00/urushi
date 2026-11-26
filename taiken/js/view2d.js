@@ -12,6 +12,7 @@ const C = {
 // trunk2d.webp の中の幹の位置（tools/raw/trunk2d.png を測った値。幅1024のうち左端370・右端650）
 const IMG_TRUNK = { cx: 510, halfW: 140, x0: 370, x1: 650 };
 const SEASON_TINT = { seika: 'rgba(20,34,18,0.55)', aki: 'rgba(168,124,60,0.28)' };
+const TRUNK_LOOK = 7; // 2D の歩ける林で、幹を実際の太さの何倍で描くか
 const UI_FONT = '"BIZ UDPGothic", sans-serif';
 
 export function createView2D(canvas, img) {
@@ -35,6 +36,12 @@ export function createView2D(canvas, img) {
       if (Math.abs(sx) > 0.98) return null;
       return { u: 0.5 + Math.asin(sx) / (2 * Math.PI), v: vCenter + (geo.cy - y) / geo.ppc };
     }
+    if (world.kind === 'walk') {
+      const wx = world.me.x + (x - W / 2) / geo.k, wz = world.me.z + (y - H * 0.6) / geo.k;
+      let best = null, bd = 0.75; // 木の近く（樹冠の内側）を叩いたら、その木
+      for (const t of world.trees) { const d = Math.hypot(t.x - wx, t.z - wz); if (d < bd) { bd = d; best = t; } }
+      return best ? { x: best.x, z: best.z, id: best.id } : { x: wx, z: wz };
+    }
     if (world.kind === 'forest') {
       for (const t of geo.trees || []) if (x >= t.x0 - 6 && x <= t.x1 + 6 && y <= t.base) return { id: t.id };
       return null;
@@ -49,6 +56,7 @@ export function createView2D(canvas, img) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (w.kind === 'trunk') drawTrunk(w);
+    else if (w.kind === 'walk') drawWalk(w);
     else if (w.kind === 'forest') drawForest(w);
     else if (w.kind === 'top') { if (w.key === 'muki') drawMuki(w); else if (w.key === 'fallen') drawFallen(w); else drawMebuki(w); }
     else if (w.kind === 'base') drawBase(w);
@@ -88,7 +96,101 @@ export function createView2D(canvas, img) {
     ctx.drawImage(img, IMG_TRUNK.x0, 0, IMG_TRUNK.x1 - IMG_TRUNK.x0, srcH, x, y, w, h);
   }
 
-  // ---------- 林（木を選ぶ） ----------
+  // ---------- 歩ける林（上から見た絵地図。自分は画面の中ほど少し下） ----------
+  function drawWalk(w) {
+    const S = C.season[season];
+    geo.k = Math.min(W, H) / 13;
+    const X = (x) => W / 2 + (x - w.me.x) * geo.k, Z = (z) => H * 0.6 + (z - w.me.z) * geo.k;
+    // Static ink drawing, at a fixed world resolution: walking only copies this canvas.
+    // The cache belongs to this view, never to the shared world or hit geometry.
+    if (!geo.walkArt || geo.walkArt.trees !== w.trees || geo.walkArt.season !== season) {
+      const pad = 2, size = (w.half + pad) * 2, scale = 64;
+      const paper = document.createElement('canvas');
+      paper.width = paper.height = Math.ceil(size * scale);
+      const c = paper.getContext('2d'), origin = w.half + pad;
+      c.scale(scale, scale); c.translate(origin, origin);
+      let seed = 2311;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const wash = (x, z, rx, rz, color, alpha) => {
+        c.save(); c.translate(x,z); c.rotate(rnd()*Math.PI); c.fillStyle=color; c.globalAlpha=alpha;
+        const pts=[];
+        for(let i=0;i<12;i++) {const a=i/12*Math.PI*2,r=0.82+rnd()*0.25;pts.push([Math.cos(a)*rx*r,Math.sin(a)*rz*r]);}
+        c.beginPath();c.moveTo((pts[11][0]+pts[0][0])/2,(pts[11][1]+pts[0][1])/2);
+        for(let i=0;i<12;i++) {const p=pts[i],n=pts[(i+1)%12];c.quadraticCurveTo(p[0],p[1],(p[0]+n[0])/2,(p[1]+n[1])/2);}
+        c.closePath();c.fill();c.restore();
+      };
+      c.fillStyle=S.bg;c.fillRect(-origin,-origin,size,size);
+      // Broken washes leave the paper visible; no rectangular map boundary or grid.
+      for(let i=0;i<260;i++) {
+        const x=(rnd()*2-1)*w.half,z=(rnd()*2-1)*w.half;
+        const sunlit=Math.hypot(x-w.sunny.x,z-w.sunny.z)<w.sunny.r;
+        wash(x,z,0.6+rnd()*1.7,0.3+rnd()*0.8,sunlit?C.nama:S.main,sunlit?0.28:0.06);
+      }
+      wash(w.sunny.x,w.sunny.z,w.sunny.r,w.sunny.r*0.88,C.nama,0.48);
+      // Sparse small brush marks for earth, fallen leaves and grass.
+      c.lineWidth=0.012;
+      for(let i=0;i<1500;i++) {
+        const x=(rnd()*2-1)*w.half,z=(rnd()*2-1)*w.half;
+        c.strokeStyle=i%3?C.hi:C.season.seika.main;c.globalAlpha=0.10+rnd()*0.12;
+        c.beginPath();c.moveTo(x,z);c.quadraticCurveTo(x+0.03,z-0.04,x+0.08+rnd()*0.08,z-0.03);c.stroke();
+      }
+      c.globalAlpha=1;
+      const leaflet=(x,y,length,width,angle,color,alpha)=>{
+        c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=alpha;
+        c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-width,length*0.24,-width,length*0.68,0,length);
+        c.bezierCurveTo(width*0.8,length*0.72,width,length*0.24,0,0);
+        c.fillStyle=color;c.fill();c.strokeStyle=C.sumi;c.lineWidth=0.012;c.globalAlpha=0.36;c.stroke();
+        c.beginPath();c.moveTo(0,0.02);c.lineTo(0,length*0.85);c.globalAlpha=0.18;c.stroke();c.restore();
+      };
+      for(const t of w.trees) {
+        seed=(t.id+1)*7919;
+        c.save();c.translate(t.x,t.z);
+        // Open, asymmetric canopy; branch tips carry odd-pinnate leaves.
+        const spread=0.64+rnd()*0.22+t.d*0.012, turn=rnd()*Math.PI*2;
+        for(let b=0;b<5;b++) {
+          const angle=turn+b*Math.PI*2/5+(rnd()-0.5)*0.45;
+          c.save();c.rotate(angle);const reach=spread*(0.74+rnd()*0.35);
+          c.strokeStyle=C.hi;c.globalAlpha=0.55;c.lineWidth=0.018;
+          c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(0.10,reach*0.5,0,reach);c.stroke();
+          for(let j=0;j<4;j++) {
+            const y=0.23+reach*j*0.17,len=(0.31-j*0.025)*(0.85+rnd()*0.3);
+            const col=(b+j)%3?S.main:C.season.seika.main;
+            leaflet(0,y,len,0.085,-1.05+(rnd()-0.5)*0.25,col,0.70);
+            leaflet(0,y+0.045,len*0.92,0.08,1.05+(rnd()-0.5)*0.25,col,0.62);
+          }
+          leaflet(0,reach*0.79,0.29,0.09,0,S.main,0.76);c.restore();
+        }
+        // Exaggerate diameter consistently for readability, not by selectable status.
+        const r=Math.max(0.07,t.r*TRUNK_LOOK); // 幹は実際の太さの7倍（どの木にも同じ倍率。2026-11-26 ユーザー指示）
+        c.globalAlpha=0.8;c.strokeStyle=C.hi;c.lineWidth=0.025;
+        for(let b=0;b<3;b++){const a=turn+b*2.1;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*(r+0.09),Math.sin(a)*(r+0.09));c.stroke();}
+        c.globalAlpha=1;c.fillStyle=C.katsu;c.beginPath();c.ellipse(0,0,r,r*0.88,turn,0,Math.PI*2);c.fill();
+        c.restore();
+      }
+      geo.walkArt={trees:w.trees,season,paper,origin,size};
+    }
+    const a=geo.walkArt;
+    ctx.fillStyle=S.bg;ctx.fillRect(0,0,W,H);
+    ctx.drawImage(a.paper,X(-a.origin),Z(-a.origin),a.size*geo.k,a.size*geo.k);
+    label('日だまり',X(w.sunny.x),Z(w.sunny.z),'center',C.hi);
+    for(const t of w.trees) if(w.checked.has(t.id)) {
+      // 調べた木の目印：墨の細い輪（生漆の輪は、葉の無い淡い中心と同じ色で見えなかったため。2026-11-26）
+      ctx.strokeStyle=C.sumi;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(t.x),Z(t.z),Math.max(4,t.r*geo.k*TRUNK_LOOK)+3,0,Math.PI*2);ctx.stroke();
+    }
+    if(w.look!=null) {
+      const t=w.trees[w.look];ctx.strokeStyle=C.sumi;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.ellipse(X(t.x),Z(t.z),geo.k*0.87,geo.k*0.94,-0.15,0,Math.PI*2);ctx.stroke();
+    }
+    if(w.target) {
+      ctx.strokeStyle=C.sumi;ctx.lineWidth=2;const tx=X(w.target.x),tz=Z(w.target.z);
+      ctx.beginPath();ctx.moveTo(tx-6,tz-6);ctx.lineTo(tx+6,tz+6);ctx.moveTo(tx+6,tz-6);ctx.lineTo(tx-6,tz+6);ctx.stroke();
+    }
+    const fx=-Math.sin(w.yaw),fz=-Math.cos(w.yaw),px=X(w.me.x),pz=Z(w.me.z);
+    ctx.fillStyle=C.sumi;ctx.strokeStyle=C.nama;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(px+fx*13,pz+fz*13);ctx.lineTo(px-fz*8-fx*7,pz+fx*8-fz*7);ctx.lineTo(px+fz*8-fx*7,pz-fx*8-fz*7);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+
+  // ---------- 林（木を選ぶ・旧） ----------
   function drawForest(w) {
     const S = C.season[season];
     ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);

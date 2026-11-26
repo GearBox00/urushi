@@ -67,7 +67,7 @@ function shake() {
 }
 function drawFx(dt, raining) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), W = fx.clientWidth, H = fx.clientHeight;
-  if (fx.width !== Math.round(W * dpr)) { fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); }
+  if (fx.width !== Math.round(W * dpr) || fx.height !== Math.round(H * dpr)) { fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); } // 幅か高さが変わったら作り直す
   fctx.setTransform(dpr, 0, 0, dpr, 0, 0); fctx.clearRect(0, 0, W, H);
   if (raining) {
     while (rainLines.length < 70) rainLines.push({ x: Math.random() * W, y: Math.random() * H, l: 10 + Math.random() * 14 });
@@ -80,7 +80,7 @@ function drawFx(dt, raining) {
     fctx.stroke();
   } else rainLines = [];
   const cst = scene0State;
-  if (cst && cst.carrying && ptr) {
+  if (cst && cst.carrying && ptr && scene && scene.store) { // 漆掻きの場面だけ
     // 運んでいる漆：指の先に、ヘラと乳白の雫を描く
     const r = 5 + Math.min(10, cst.load * 3);
     fctx.strokeStyle = '#6E6358'; fctx.lineWidth = 3; fctx.lineCap = 'round';
@@ -102,7 +102,7 @@ async function startChapter(ch, saved) {
   if (view3d) view3d.resetAll();
   if (ch === 1) { scene = createErabu({ sfx }); save({ chapter: 1 }); }
   else if (ch >= 2 && ch <= 6) {
-    kaki = createKaki({ sfx });
+    kaki = createKaki({ sfx, tree: saved && saved.tree ? saved.tree : null });
     if (saved && saved.kaki) await kaki.restore(saved.kaki);
     scene = kaki;
     saveKaki();
@@ -114,8 +114,8 @@ async function startChapter(ch, saved) {
 
 function nextChapter() {
   if (practice) { practiceEnd(); return; }
-  if (chapter === 1) startChapter(2);
-  else if (chapter === 6) { const st = kaki.state(); totals = { grams: st.grams, byKind: st.byKind, health: st.health, idealSum: st.idealSum }; startChapter(7); }
+  if (chapter === 1) startChapter(2, { tree: scene.chosen ? scene.chosen() : null });
+  else if (chapter === 6) { const st = kaki.state(); totals = { grams: st.grams, byKind: st.byKind, health: st.health, idealSum: st.idealSum, tree: st.tree }; startChapter(7); }
   else if (chapter === 7) startChapter(8);
   else if (chapter === 8) { mebukiResult = scene.result ? scene.result() : null; startChapter(9); }
 }
@@ -181,6 +181,11 @@ function rainSheet() {
   };
 }
 
+function treeLine(t) {
+  if (!t) return '';
+  const sun = { yoi: '日当たりのよい', futsu: 'ほどほどに日の当たる', kage: '日陰の' }[t.sun] || '';
+  return `選んだ木は、太さ約${t.d}cm・${sun}木${t.bark === 'kizu' ? '（樹皮に古い傷）' : ''}でした。`;
+}
 function showKekka() {
   // 背景には、2〜3年後の芽の育った切り株を見せる（操作はしない）
   const m = createMebuki(); m.sheetNext();
@@ -197,7 +202,7 @@ function showKekka() {
     lines: [
       ['shoka', 'seika', 'aki', 'urame'].map((k) => `${KIND_NAME[k]} ${(b[k] || 0).toFixed(1)} g`).join('　'),
       `職人がこの体験と同じ回数を、木を弱らせずに掻いた目安は約${Math.round(IDEAL_FULL)}gです。その${Math.round(ratio * 100)}%を採りました。`,
-      healthLine, sproutLine,
+      treeLine(totals.tree), healthLine, sproutLine,
       '本物は、6月から10月まで約20回掻いて、1本の木から1年で約180〜200g（牛乳瓶1本分ほど）です。',
       'いま日本で使われる漆のうち、国産は約6%です（2024年）。',
     ].filter(Boolean),
@@ -287,7 +292,7 @@ function currentSheet(st) {
     sfx(st.result.judge && st.result.judge.ratio >= 0.7 ? 'ok' : 'press', true);
     return mainSheet;
   }
-  if (st.sheet) return { head: st.sheet.head, lines: st.sheet.lines, primary: { label: st.sheet.primary, fn: () => scene.sheetNext() } };
+  if (st.sheet) return { head: st.sheet.head, lines: st.sheet.lines, primary: { label: st.sheet.primary, fn: () => scene.sheetNext() }, secondary: st.sheet.secondary ? { label: st.sheet.secondary, fn: () => scene.sheetSecond() } : null };
   return null;
 }
 
@@ -380,6 +385,10 @@ stage.addEventListener('pointerdown', (e) => {
   if (!scene || !view) return;
   ptr = stagePos(e);
   if (tryStore(e.clientX, e.clientY)) { e.preventDefault(); return; }
+  if (scene.tap) { // 歩ける林
+    drag = { kind: 'walk', x0: e.clientX, y0: e.clientY, lastX: e.clientX, moved: false };
+    stage.setPointerCapture(e.pointerId); e.preventDefault(); return;
+  }
   const p = view.hit(e.clientX, e.clientY);
   const used = scene.pointer('down', p);
   if (used) drag = { kind: 'scene' };
@@ -390,11 +399,21 @@ stage.addEventListener('pointerdown', (e) => {
 stage.addEventListener('pointermove', (e) => {
   if (!drag) return;
   if (drag.kind === 'orbit') { view3d.orbit(e.clientX - drag.x); drag.x = e.clientX; return; }
+  if (drag.kind === 'walk') {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 10) drag.moved = true;
+    if (drag.moved && mode === '3d') scene.turn(-(e.clientX - drag.lastX) * 0.006); // 右へなぞると右を向く
+    drag.lastX = e.clientX; return;
+  }
   ptr = stagePos(e);
   if (tryStore(e.clientX, e.clientY)) return; // ヘラをタカッポの上まで運んだ
   scene.pointer('move', inTaka(e.clientX, e.clientY) ? null : view.hit(e.clientX, e.clientY));
 });
-const end = (e) => { if (e && e.clientX != null) tryStore(e.clientX, e.clientY); if (drag && drag.kind === 'scene') scene.pointer('up', null); drag = null; };
+const end = (e) => {
+  if (drag && drag.kind === 'walk') { if (!drag.moved && scene.tap) scene.tap(view.hit(drag.x0, drag.y0)); drag = null; return; }
+  if (e && e.clientX != null) tryStore(e.clientX, e.clientY);
+  if (drag && drag.kind === 'scene') scene.pointer('up', null);
+  drag = null;
+};
 stage.addEventListener('pointerup', end);
 stage.addEventListener('pointercancel', end);
 

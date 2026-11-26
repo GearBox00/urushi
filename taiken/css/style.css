@@ -154,10 +154,9 @@ body[data-season="seika"] .tool small { color: rgba(241, 235, 221, 0.7); }
   background: repeating-linear-gradient(to top, transparent 0 14px, var(--line) 14px 15px); }
 .tube .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--nama); border-top: 1px solid var(--katsu); transition: height 0.5s ease-out; }
 .tube .aim { position: absolute; left: -6px; right: -6px; height: 0; border-top: 2px dashed var(--ame); }
-.tube .aim span { position: absolute; right: -2px; top: -16px; font-family: var(--ui); font-size: 10px; color: var(--ame); }
+.tube .aim span { position: absolute; right: -4px; top: -16px; font-family: var(--ui); font-size: 11px; line-height: 1.2; color: var(--ink); background: var(--bg); padding: 0 2px; } /* 縞の上でも読めるよう、墨の文字に地の色を敷く */
 .t-label { font-family: var(--mincho-b); font-weight: 600; font-size: 12px; line-height: 1.4; }
 .t-num { font-family: var(--ui); font-size: 12px; line-height: 1.2; }
-body[data-season="seika"] .tube .aim span { color: var(--nama); }
 @media (prefers-reduced-motion: reduce) { .tube .fill { transition: none; } }
 
 /* 場面を選ぶ */

@@ -102,9 +102,11 @@ export function createKaki(opts = {}) {
   const s = {
     round: 0, phase: 'work', tool: 'kama', grams: 0, roundGrams: 0, health: 100, rain: false, demo: !!opts.demo,
     byKind: { shoka: 0, seika: 0, aki: 0, urame: 0 }, idealSum: 0, ideal: 0, load: 0, loadDrops: 0,
+    tree: opts.tree || null, mul: opts.tree ? opts.tree.mul : 1,
     grooveV: 24, target: 3, stroke: null, groove: null, drops: [], smears: [], slits: [], issues: new Set(),
     time: 0, message: '', feedback: '', feedbackLevel: '', result: null, down: false, lastScrape: null, respawn: 0,
   };
+  if (opts.tree) s.health = opts.tree.health; // 樹皮に古い傷がある木は、はじめから少し弱っている
   const R = () => ROUNDS[s.round];
   const dropCfg = () => DROP[kindOf(R())];
 
@@ -150,7 +152,7 @@ export function createKaki(opts = {}) {
     s.groove = null; s.stroke = null; s.drops = []; s.smears = []; s.slits = []; s.issues = new Set(); s.lastScrape = null;
     s.roundGrams = 0; s.result = null; s.feedback = ''; s.feedbackLevel = ''; s.load = 0; s.loadDrops = 0;
     s.healthAtStart = s.health;
-    s.ideal = r.yield * (r.mesashi ? 1.18 : 1) * healthYield(s.health);
+    s.ideal = r.yield * (r.mesashi ? 1.18 : 1) * healthYield(s.health) * s.mul;
     const c = document.createElement('canvas'); c.width = PATCH.w; c.height = PATCH.h;
     c.getContext('2d').drawImage(scars, 0, 0); s._roundStart = c; // やり直し用に、回の頭の傷を控える
     const lead = s.rain ? '雨の中で掻きます。' : '';
@@ -171,7 +173,7 @@ export function createKaki(opts = {}) {
       action: finishLabel && !s.demo ? { label: finishLabel } : null,
       grams: s.grams, roundGrams: s.roundGrams, load: s.load, byKind: { ...s.byKind }, result: s.result, lastSpeed: s.lastSpeed,
       health: s.health, rain: s.rain, idealSum: s.idealSum, ideal: s.ideal, frameScraped: frameScraped(), frame: frame(),
-      carrying: s.load > 0, demo: s.demo,
+      carrying: s.load > 0, demo: s.demo, tree: s.tree,
     };
   }
 
@@ -317,7 +319,7 @@ export function createKaki(opts = {}) {
     const lenF = Math.max(0.3, Math.min(1.1, len / s.target));
     const before = s.health;
     s.health = Math.max(10, s.health - HEALTH[dep] - (s.rain ? HEALTH.rain : 0));
-    s.groove = { segs, v: s.grooveV, len, depth: dep, avgScrape, base: r.yield * depthF * lenF * healthYield(before), flow: 1 };
+    s.groove = { segs, v: s.grooveV, len, depth: dep, avgScrape, base: r.yield * depthF * lenF * healthYield(before) * s.mul, flow: 1 };
     if (dep !== 'good') s.issues.add(dep);
     if (s.rain) s.issues.add('rain');
     if (avgScrape < 0.55) s.issues.add('kezuri');
@@ -501,7 +503,7 @@ export function createKaki(opts = {}) {
 
   // ---- 途中から再開するための保存と復元 ----
   function snapshot() {
-    return { round: s.round, grams: s.grams, byKind: { ...s.byKind }, health: s.health, idealSum: s.idealSum, rain: s.rain, prevSeg: s.prevSeg, scars: scars.toDataURL('image/png') };
+    return { round: s.round, grams: s.grams, byKind: { ...s.byKind }, health: s.health, idealSum: s.idealSum, rain: s.rain, prevSeg: s.prevSeg, tree: s.tree, scars: scars.toDataURL('image/png') };
   }
   async function restore(snap) {
     sctx.clearRect(0, 0, PATCH.w, PATCH.h);
@@ -516,6 +518,8 @@ export function createKaki(opts = {}) {
     s.idealSum = snap && snap.idealSum != null ? snap.idealSum : 0;
     s.rain = !!(snap && snap.rain);
     s.prevSeg = snap && snap.prevSeg ? snap.prevSeg : null;
+    s.tree = snap && snap.tree && typeof snap.tree.mul === 'number' ? snap.tree : null;
+    s.mul = s.tree ? Math.max(0.5, Math.min(1.5, s.tree.mul)) : 1;
     startRound();
   }
 

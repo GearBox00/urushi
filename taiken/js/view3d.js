@@ -106,6 +106,159 @@ export function createView3D(container, barkImg) {
     };
   }
 
+  // ================= 歩ける林（山入り・木を選ぶ）：自分の目線 =================
+  // 歩ける林の幹は、実際の太さの3.4倍で描く（細すぎて頼りなく見えたため。どの木にも同じ倍率。2026-11-26 ユーザー指示で1.7倍→3.4倍）
+  const TRUNK_LOOK = 3.4;
+  function makeWalk(world) {
+    const g = new THREE.Group();
+    const N = world.trees.length;
+    const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v4 = new THREE.Vector3(), s4 = new THREE.Vector3(), e4 = new THREE.Euler();
+    let seed=2311;
+    const rnd=()=> (seed=(seed*16807)%2147483647)/2147483647;
+    const put=(mesh,i,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
+      m4.compose(v4.set(x,y,z),q4.setFromEuler(e4.set(rx,ry,rz)),s4.set(sx,sy,sz));mesh.setMatrixAt(i,m4);
+    };
+    // Ground cover belongs only to this scene; the shared seasonal ground stays intact.
+    const earth=new THREE.Mesh(new THREE.PlaneGeometry(120,120),flat(BG.shoka));
+    earth.rotation.x=-Math.PI/2;earth.position.y=0.004;g.add(earth);
+    // A single, deterministic surface texture: leaf litter, soft earth and broken light.
+    const paper=document.createElement('canvas');paper.width=paper.height=1024;
+    const c=paper.getContext('2d'), extent=world.half+2, pk=paper.width/(extent*2);
+    c.fillStyle='#7FA05A';c.fillRect(0,0,1024,1024);
+    for(let i=0;i<2400;i++){
+      const x=rnd()*1024,y=rnd()*1024;
+      c.fillStyle=i%3?'#E9EEDC':'#6E6358';c.globalAlpha=0.05+rnd()*0.13;
+      c.beginPath();c.ellipse(x,y,2+rnd()*26,1+rnd()*10,rnd()*Math.PI,0,Math.PI*2);c.fill();
+    }
+    const gx=(world.sunny.x+extent)*pk,gy=(world.sunny.z+extent)*pk;
+    const light=c.createRadialGradient(gx,gy,pk, gx,gy,(world.sunny.r+1)*pk);
+    light.addColorStop(0,'#F1EBDD');light.addColorStop(0.6,'#A7BF6A');light.addColorStop(1,'rgba(167,191,106,0)');
+    c.globalAlpha=0.8;c.fillStyle=light;c.fillRect(0,0,1024,1024);
+    c.globalAlpha=0.22;c.fillStyle='#6B4A2B';
+    for(let i=0;i<4000;i++) {const x=rnd()*1024,y=rnd()*1024;c.beginPath();c.ellipse(x,y,1+rnd()*3,0.6,rnd()*Math.PI,0,Math.PI*2);c.fill();}
+    const groundTex=new THREE.CanvasTexture(paper);groundTex.colorSpace=THREE.SRGBColorSpace;groundTex.anisotropy=4;
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(extent*2,extent*2),new THREE.MeshBasicMaterial({map:groundTex}));
+    floor.rotation.x=-Math.PI/2;floor.position.y=0.006;g.add(floor);
+    // Root flare and a slight bend. The lower, tappable trunk remains near (x,z).
+    const tex=barkTex.clone();tex.repeat.set(1,5);tex.needsUpdate=true;
+    const trunkGeo=new THREE.CylinderGeometry(0.5,1,1,10,8,true);trunkGeo.translate(0,0.5,0);
+    const p=trunkGeo.attributes.position;
+    for(let i=0;i<p.count;i++) {
+      const y=p.getY(i),flare=1+0.55*Math.exp(-y*22),bend=Math.pow(Math.max(0,y-0.45)/0.55,2);
+      p.setXYZ(i,p.getX(i)*flare+bend*3,p.getY(i),p.getZ(i)*flare+Math.sin(y*5)*bend);
+    }
+    trunkGeo.computeVertexNormals();
+    const trunks=new THREE.InstancedMesh(trunkGeo,new THREE.MeshStandardMaterial({map:tex,roughness:1}),N);
+    const branchGeo=new THREE.CylinderGeometry(0.3,1,1,5,1,true);
+    const branches=new THREE.InstancedMesh(branchGeo,mat(COL.hi),N*5);
+    // One reusable compound leaf: five opposed pairs and one terminal leaflet.
+    // Six triangles per curved leaflet; no transparent cards or sorting artefacts.
+    const verts=[],cols=[],palette=[new THREE.Color(COL.leaf),new THREE.Color(GROUND.shoka),new THREE.Color(GROUND.mebuki)];
+    const triangle=(a,b,d,color)=>{for(const v of [a,b,d]){verts.push(...v);cols.push(color.r,color.g,color.b);}};
+    const leaf=(x,z,dx,dz,len,width)=>{
+      const a=[x,0,z],tip=[x+dx*len,0,z+dz*len];
+      const edge=(f,side,w)=>[x+dx*len*f-dz*width*side*w,0,z+dz*len*f+dx*width*side*w];
+      const l1=edge(0.24,1,0.75),l2=edge(0.61,1,0.94),r1=edge(0.24,-1,0.75),r2=edge(0.61,-1,0.94);
+      const mid=[x+dx*len*0.52,0.012,z+dz*len*0.52];
+      triangle(a,l1,mid,palette[0]);triangle(l1,l2,mid,palette[1]);triangle(l2,tip,mid,palette[1]);
+      triangle(a,mid,r1,palette[1]);triangle(r1,mid,r2,palette[1]);triangle(mid,tip,r2,palette[2]);
+    };
+    for(let j=0;j<5;j++)for(const side of [-1,1])leaf(0,0.18+j*0.15,side*0.89,0.45,0.38-j*0.025,0.083-j*0.005);
+    leaf(0,0.92,0,1,0.30,0.075);
+    triangle([-0.008,0,0],[0.008,0,0],[0.005,0,1],palette[0]);triangle([-0.008,0,0],[0.005,0,1],[-0.005,0,1],palette[0]);
+    const leafGeo=new THREE.BufferGeometry();leafGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));leafGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));leafGeo.computeVertexNormals();
+    const crowns=new THREE.InstancedMesh(leafGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),N*20);
+    const up=new THREE.Vector3(0,1,0),from=new THREE.Vector3(),to=new THREE.Vector3(),direction=new THREE.Vector3();
+    world.trees.forEach((t,i)=>{
+      seed=(t.id+1)*7919;const h=3.4+t.d*0.17+rnd()*0.65,turn=rnd()*Math.PI*2,cr=0.75+rnd()*0.4;
+      const vr=t.r*TRUNK_LOOK; // 見た目の幹の半径
+      put(trunks,i,t.x,0,t.z,vr,h,vr,0,turn,0);
+      for(let b=0;b<5;b++){
+        const a=turn+b*Math.PI*2/5+(rnd()-0.5)*0.4, reach=cr*(0.65+rnd()*0.5);
+        const by=Math.max(2.6,h*(0.59+b*0.035)),f=by/h,bend=Math.pow(Math.max(0,f-0.45)/0.55,2);
+        from.set(t.x+(3*Math.cos(turn)+Math.sin(f*5)*Math.sin(turn))*bend*vr,by,t.z+(-3*Math.sin(turn)+Math.sin(f*5)*Math.cos(turn))*bend*vr);
+        to.set(t.x+Math.cos(a)*reach,h-1.05+rnd()*1.2,t.z+Math.sin(a)*reach);
+        direction.subVectors(to,from);q4.setFromUnitVectors(up,direction.clone().normalize());
+        m4.compose(v4.copy(from).add(to).multiplyScalar(0.5),q4,s4.set(vr*0.42,direction.length(),vr*0.42));branches.setMatrixAt(i*5+b,m4);
+        for(let k=0;k<4;k++){
+          const angle=a+k*1.6+(rnd()-0.5)*0.4,s=0.7+rnd()*0.35;
+          put(crowns,i*20+b*4+k,to.x,to.y+(rnd()-0.5)*0.3,to.z,s,s,s,(rnd()-0.5)*0.65,-angle,(rnd()-0.5)*0.55);
+        }
+      }
+    });
+    g.add(trunks,branches,crowns);
+    // Nearby grass only; thin shared blades do not obstruct trunk selection.
+    const grassGeo=new THREE.BufferGeometry();
+    grassGeo.setAttribute('position',new THREE.Float32BufferAttribute([-0.025,0,0,0.025,0,0,0.06,0.32,0, 0,0,-0.025,0,0,0.025,-0.04,0.23,0.04],3));grassGeo.computeVertexNormals();
+    const grass=new THREE.InstancedMesh(grassGeo,flat(COL.leaf,{side:THREE.DoubleSide}),180);
+    g.add(grass);let grassX=Infinity,grassZ=Infinity;
+    // 調べた木の目印（樹皮の色の輪）と、いま調べている木の輪（墨）、歩く先の印
+    const ringGeo = new THREE.RingGeometry(0.28, 0.34, 32);
+    const lookRing = new THREE.Mesh(ringGeo, flat(COL.sumi, { side: THREE.DoubleSide })); lookRing.rotation.x = -Math.PI / 2; lookRing.position.y = 0.02; g.add(lookRing);
+    const marks = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.25, 6, 20), mat(COL.nama), N);
+    marks.count = 0; g.add(marks);
+    const dest = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.22, 24), flat(COL.nama, { side: THREE.DoubleSide })); dest.rotation.x = -Math.PI / 2; dest.position.y = 0.02; g.add(dest);
+    camera.rotation.order = 'YXZ';
+    let lastChecked = -1;
+    return {
+      group: g, fog: [6, 26],
+      update(w) {
+        // Keep the same world-anchored tufts while moving; rebuild only across a 2m cell.
+        const cellX=Math.floor(w.me.x/2),cellZ=Math.floor(w.me.z/2);
+        if(cellX!==grassX||cellZ!==grassZ){
+          grassX=cellX;grassZ=cellZ;let n=0;
+          for(let z=cellZ-3;z<=cellZ+3;z++)for(let x=cellX-3;x<=cellX+3;x++){
+            seed=((x+100)*7381+(z+100)*1933)%2147483646+1;
+            for(let k=0;k<3;k++){
+              const px=x*2+rnd()*2,pz=z*2+rnd()*2;
+              if(Math.abs(px)>world.half||Math.abs(pz)>world.half||Math.hypot(px-world.sunny.x,pz-world.sunny.z)<world.sunny.r*0.75)continue;
+              const s=0.4+rnd()*0.65;
+              put(grass,n++,px,0.012,pz,s,s,s,0,rnd()*Math.PI,0);
+            }
+          }
+          grass.count=n;grass.instanceMatrix.needsUpdate=true;grass.computeBoundingSphere();
+        }
+        // 縦長の画面でも横に約55度見えるよう、縦の見える範囲を広げる（横長の画面は60度のまま）
+        const hf = (55 * Math.PI) / 180;
+        camera.fov = Math.min(85, Math.max(60, (2 * Math.atan(Math.tan(hf / 2) / camera.aspect) * 180) / Math.PI)); camera.updateProjectionMatrix();
+        camera.position.set(w.me.x, 1.55, w.me.z);
+        camera.rotation.set(-0.08, w.yaw, 0);
+        lookRing.visible = w.look != null;
+        if (w.look != null) { const t = w.trees[w.look]; lookRing.position.x = t.x; lookRing.position.z = t.z; const sc = Math.max(1, (t.r * TRUNK_LOOK + 0.05) / 0.28); lookRing.scale.set(sc, sc, 1); } // 太く描いた幹より輪が内側にならないよう広げる
+        dest.visible = !!w.target;
+        if (w.target) { dest.position.x = w.target.x; dest.position.z = w.target.z; }
+        if (w.checked.size !== lastChecked) {
+          // 調べた木に、目印のテープ（幹の胸の高さの輪）を巻いて見せる
+          lastChecked = w.checked.size; let n = 0;
+          for (const id of w.checked) { const t = w.trees[id]; m4.compose(v4.set(t.x, 1.3, t.z), q4.setFromEuler(e4.set(Math.PI / 2, 0, 0)), s4.set(t.r * TRUNK_LOOK * 1.15, t.r * TRUNK_LOOK * 1.15, 0.25)); marks.setMatrixAt(n++, m4); }
+          marks.count = n; marks.instanceMatrix.needsUpdate = true;
+        }
+      },
+      hit() {
+        // 木は「半径0.28m・高さ2.6mの縦の筒」とみなし、指の線が最初に当たる木を自分で計算する
+        const o = ray.ray.origin, d = ray.ray.direction;
+        const a2 = d.x * d.x + d.z * d.z;
+        let best = null, bt = Infinity;
+        if (a2 > 1e-8) for (const t of world.trees) {
+          const ox = o.x - t.x, oz = o.z - t.z, R = Math.max(0.28, t.r * TRUNK_LOOK + 0.05); // 太く描いた幹は、見えている幅で叩ける
+          if (ox * ox + oz * oz < 0.36) continue; // 自分のすぐ横の木は叩く対象にしない
+          const b2 = ox * d.x + oz * d.z, c2 = ox * ox + oz * oz - R * R;
+          const disc = b2 * b2 - a2 * c2;
+          if (disc < 0) continue;
+          const tt = (-b2 - Math.sqrt(disc)) / a2;
+          if (tt <= 0 || tt >= bt) continue;
+          const y = o.y + d.y * tt;
+          if (y < 0 || y > 2.6) continue;
+          bt = tt; best = t;
+        }
+        if (best) return { x: best.x, z: best.z, id: best.id };
+        const p = onPlane(new THREE.Vector3(0, 1, 0), 0);
+        if (!p || p.distanceTo(camera.position) > 30) return null;
+        return { x: p.x, z: p.z };
+      },
+    };
+  }
+
   // ================= 林（木を選ぶ） =================
   function makeForest(world) {
     const g = new THREE.Group();
@@ -386,7 +539,7 @@ export function createView3D(container, barkImg) {
   function ensure(w) {
     const key = w.kind === 'top' ? w.key : w.kind;
     if (!groups[key]) {
-      const maker = { trunk: makeTrunk, forest: makeForest, muki: makeMuki, fallen: makeFallen, mebuki: makeMebuki, base: makeBase }[key];
+      const maker = { trunk: makeTrunk, walk: makeWalk, forest: makeForest, muki: makeMuki, fallen: makeFallen, mebuki: makeMebuki, base: makeBase }[key];
       groups[key] = maker(w);
       scene.add(groups[key].group);
     }
@@ -412,7 +565,28 @@ export function createView3D(container, barkImg) {
   function hit(clientX, clientY) { if (!current) return null; setRay(clientX, clientY); return current.hit(); }
 
   // 場面が変わったら（伐採の片付けの束など）作り直す
-  function reset(key) { if (groups[key]) { scene.remove(groups[key].group); if (current === groups[key]) current = null; delete groups[key]; } }
+  // 場面を外すときに、その場面だけで使った形・材質・画像を解放する（練習をくり返しても記憶が増え続けないように）
+  // ほかの場面と共有している樹皮の材質・画像と、季節の地面は解放しない
+  const shared = new Set([barkMat, barkTex, groundMat, ground.geometry]);
+  function release(obj) {
+    obj.traverse((o) => {
+      if (o.geometry && !shared.has(o.geometry)) o.geometry.dispose();
+      const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      for (const m of mats) {
+        if (shared.has(m)) continue;
+        for (const k of ['map', 'alphaMap', 'normalMap']) if (m[k] && !shared.has(m[k])) m[k].dispose();
+        if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture && !shared.has(u.value)) u.value.dispose();
+        m.dispose();
+      }
+    });
+  }
+  function reset(key) {
+    if (!groups[key]) return;
+    scene.remove(groups[key].group);
+    release(groups[key].group);
+    if (current === groups[key]) current = null;
+    delete groups[key];
+  }
   function resetAll() { for (const k of Object.keys(groups)) reset(k); }
 
   return {
@@ -420,6 +594,10 @@ export function createView3D(container, barkImg) {
     orbit(dx) { if (current && current.orbit) current.orbit(dx); },
     canOrbit: () => !!(current && current.orbit),
     project: (u, v) => groups.trunk && groups.trunk.project(u, v),
+    // 確認用：いま描画装置に載っている形・画像の数
+    memory: () => ({ ...renderer.info.memory, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+    // 確認用：世界の位置（m）→ 画面の位置
+    projectWorld(x, y, z) { const p = new THREE.Vector3(x, y, z).project(camera); const r = canvas.getBoundingClientRect(); return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height, p.z]; },
     front() { if (groups.trunk) groups.trunk.front(); },
   };
 }

@@ -1,7 +1,7 @@
 // 「木を選ぶ」「伐採」「芽吹き」の手順と判定（2D版と3D版で共通）。
 // どの場面も同じ形で外に見せる：state() / setTool(t) / pointer(type, p) / update(dt) / action() / sheetNext() / world()
 // p（指の位置）は、world().kind ごとに決まった座標で受け取る。
-//   forest … { id }（触れた木）
+//   walk   … { x, z, id? }（林を歩く。地面の位置 m と、触れた木）
 //   top    … { x, z, id? }（地面の上の位置 m。上から見た図。z が大きいほど手前）
 //   base   … { s, h }（幹の根元を横から見た位置 cm。s は幹の中心からの横の距離。倒す側が負＝画面の左）
 // 数字の出典：00.書類関連/05.メモ/20261121_漆の調査まとめ.md、04.仕様と取り決め/20261121_漆をとってみる_体験の流れ.md
@@ -12,39 +12,144 @@ const blank = () => ({ message: '', feedback: '', feedbackLevel: '', action: nul
 const pick = (s) => ({ message: s.message, feedback: s.feedback, feedbackLevel: s.feedbackLevel, action: s.action, sheet: s.sheet, done: s.done });
 const noop = () => {};
 
-// ================= 1. 木を選ぶ =================
+// ================= 1. 木を選ぶ（山入り：林を歩いて、木を調べて選ぶ） =================
+// 2026-11-22 ユーザー指示で作り替え。world().kind は 'walk'。
+// p（指の位置）は { x, z, id? }（地面の上の位置 m。id は触れた木）。
+// 調査まとめ：6月上旬の「山入り」で木を選ぶ。植えてから15年ほど、太さ10〜15cmの木から掻く（根拠あり）。
+// 日当たり・樹皮の様子が漆の出方と木の元気に効くのは、体験の中だけの決まり（根拠なし。画面にもそう書く）。
+const WALK = { speed: 1.5, reach: 1.7, half: 13, me: 0.3 };
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // 角度を -π〜π にそろえる
 export function createErabu(o = {}) {
   const sfx = o.sfx || noop;
-  // 太さ（cm）。10〜15cm に育った木だけが掻ける
-  const trees = [
-    { id: 0, x: -1.5, z: -0.9, d: 7 }, { id: 1, x: -0.7, z: -0.2, d: 13 }, { id: 2, x: 0.05, z: -1.2, d: 5 },
-    { id: 3, x: 0.75, z: -0.35, d: 9 }, { id: 4, x: 1.5, z: -0.8, d: 14 },
-  ];
-  const s = { ...blank(), picked: null };
-  s.message = '林の中から、漆を掻く木を一本選びます。指で木に触れてください。';
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // 植林した林：3m間隔の格子にそろえて並べる（ずれは数cmだけ。2026-11-26 ユーザー指示）。北東（右上）は木の無い日だまり
+  const SUNNY = { x: 6.5, z: -6.5, r: 4.5 };
+  const trees = [];
+  for (let gz = -12; gz <= 12; gz += 3) for (let gx = -12; gx <= 12; gx += 3) {
+    const x = gx + (rnd() - 0.5) * 0.16, z = gz + (rnd() - 0.5) * 0.16;
+    if (Math.hypot(x, z - 9) < 2.4) continue; // 歩き始める所（0, 9）のまわりは空けておく
+    if (Math.hypot(x - SUNNY.x, z - SUNNY.z) < SUNNY.r - 1.5) continue; // 日だまりの真ん中は空き地
+    const d = Math.round(4 + rnd() * 5); // 4〜9cm。まだ若い木（掻ける木は、下で4本だけ置き直す）
+    trees.push({ id: trees.length, x, z, d, bark: rnd() < 0.2 ? 'kizu' : 'yoi' });
+  }
+  // 掻ける太さの木を、条件を変えて置き直す（日当たりよし・傷なし／日当たりよし・傷あり／日陰・傷なし など）
+  const near = (x, z) => trees.reduce((b, t) => (Math.hypot(t.x - x, t.z - z) < Math.hypot(b.x - x, b.z - z) ? t : b));
+  // 位置は格子のまま変えず、太さと樹皮だけを置き換える（並びを崩さないため）
+  const plant = (x, z, d, bark) => Object.assign(near(x, z), { d, bark });
+  plant(0, 6, 13, 'yoi');        // 歩き始めて正面：太さは十分、日陰
+  plant(6, -3, 14, 'yoi');       // 日だまりの縁：一番よい木
+  plant(9, -3, 12, 'kizu');      // 日だまりの縁：樹皮に古い傷
+  plant(-9, -9, 11, 'yoi');      // 奥の日陰
+  plant(3, 6, 9, 'yoi');         // 近いが、まだ細い
+  for (const t of trees) {
+    const dSun = Math.hypot(t.x - SUNNY.x, t.z - SUNNY.z);
+    t.sun = dSun < SUNNY.r + 0.8 ? 'yoi' : dSun < SUNNY.r + 4 ? 'futsu' : 'kage';
+    t.r = t.d / 200; // 幹の半径（m）
+  }
+  const s = { ...blank(), me: { x: 0, z: 9 }, yaw: 0, /* 向き：正面は (-sin yaw, -cos yaw)。0＝林の奥（-z）を向く */ target: null, goal: null, look: null, checked: new Set(), picked: null, chosen: null };
+  s.message = '6月の山入り。林の中を歩いて、漆を掻く木を探します。地面を叩くとそこへ歩き、木を叩くと近づいて調べます。立体では、指で横になぞると向きを変えます。';
+
+  const tooThin = (t) => t.d < 10;
+  function inspect(t) {
+    s.look = t.id; s.checked.add(t.id); s.goal = null; s.target = null;
+    s.yaw = Math.atan2(t.x - s.me.x, t.z - s.me.z) + Math.PI; // 木の方を向く（カメラは -z 方向が正面）
+    sfx('press', !tooThin(t));
+    const sunText = { yoi: '頭の上が開けていて、よく日が当たっています。', futsu: 'ほどほどに日が当たっています。', kage: 'まわりの木の陰で、あまり日が当たりません。' }[t.sun];
+    const barkText = t.bark === 'kizu' ? '樹皮に、古い傷が残っています。' : '樹皮はなめらかで、傷がありません。';
+    if (tooThin(t)) {
+      s.sheet = {
+        head: `巻き尺を当てると、太さ約${t.d}cm`,
+        lines: ['まだ若い木です。植えてから15年ほど、太さ10〜15cmほどに育った木から掻きます。', sunText + barkText],
+        primary: 'ほかの木を探す',
+      };
+    } else {
+      s.sheet = {
+        head: `巻き尺を当てると、太さ約${t.d}cm`,
+        lines: ['植えてから15年ほどの、掻ける太さの木です。', sunText + barkText, '体験の中では、日当たりがよいほど漆が多く出て、樹皮に傷がある木ははじめから少し弱っている決まりにしています。'],
+        primary: 'この木に決める', secondary: 'ほかの木を探す',
+      };
+    }
+  }
+
+  // 選んだ木の良し悪し（体験の中の決まり）：漆の出方の倍率と、木の元気の始まりの値
+  const quality = (t) => ({ mul: { yoi: 1.12, futsu: 1, kage: 0.85 }[t.sun], health: t.bark === 'kizu' ? 82 : 100 });
+
+  function choose(t) {
+    const q = quality(t);
+    s.chosen = { id: t.id, d: t.d, sun: t.sun, bark: t.bark, ...q };
+    s.picked = t.id;
+    sfx('ok');
+    const good = t.sun === 'yoi' && t.bark === 'yoi';
+    s.sheet = {
+      head: good ? 'よい木を選びました' : `太さ約${t.d}cmの木に決めました`,
+      lines: [
+        good ? '日当たりがよく、樹皮にも傷のない木です。' : t.bark === 'kizu' ? '樹皮の古い傷のぶん、木ははじめから少し弱っています。' : t.sun === 'kage' ? '日陰の木なので、漆の出は少なめになりそうです。' : '悪くない木です。',
+        'この木から、この夏のあいだ漆を採ります。漆を採り終えた木は弱るため、冬に伐ります。この木にとって、最後の一年が始まります。',
+      ],
+      primary: '目立てへ',
+    };
+    s.step = 'decided';
+  }
+
+  // 歩く：まっすぐ向かい、木にぶつかったら横へすべる
+  function step(dt) {
+    if (!s.target) return;
+    const dx = s.target.x - s.me.x, dz = s.target.z - s.me.z, dist = Math.hypot(dx, dz);
+    if (dist < 0.08) {
+      s.target = null;
+      if (s.goal != null) inspect(trees[s.goal]);
+      return;
+    }
+    const k = Math.min(1, (WALK.speed * dt) / dist);
+    let nx = s.me.x + dx * k, nz = s.me.z + dz * k;
+    for (const t of trees) {
+      const min = t.r + WALK.me, ex = nx - t.x, ez = nz - t.z, e = Math.hypot(ex, ez);
+      if (e < min) { nx = t.x + (ex / (e || 1)) * min; nz = t.z + (ez / (e || 1)) * min; }
+    }
+    nx = clamp(nx, -WALK.half, WALK.half); nz = clamp(nz, -WALK.half, WALK.half);
+    const moved = Math.hypot(nx - s.me.x, nz - s.me.z);
+    s.me.x = nx; s.me.z = nz;
+    s.yaw = wrap(s.yaw + wrap(Math.atan2(dx, dz) + Math.PI - s.yaw) * Math.min(1, dt * 6)); // 歩く向きへ少しずつ向く
+    s.walkT = (s.walkT || 0) + moved;
+    if (s.walkT > 0.7) { s.walkT = 0; sfx('mow'); } // 足音（下草を踏む音）
+    if (moved < WALK.speed * dt * 0.15) { s.stuck = (s.stuck || 0) + dt; if (s.stuck > 0.6) { s.target = null; s.stuck = 0; if (s.goal != null) { const t = trees[s.goal]; if (Math.hypot(t.x - s.me.x, t.z - s.me.z) < WALK.reach + 0.6) inspect(t); s.goal = null; } } } else s.stuck = 0;
+  }
 
   return {
-    state: () => ({ season: 'shoka', seasonName: '初夏', title: '木を選ぶ', tools: null, ...pick(s) }),
+    state: () => ({
+      season: 'shoka', seasonName: '初夏', title: '山入り　木を選ぶ', tools: null, step: s.step || 'walk',
+      me: { ...s.me }, walking: !!s.target, looking: s.look, checked: s.checked.size, chosen: s.chosen, ...pick(s),
+    }),
     setTool: noop,
-    pointer(type, p) {
-      if (type !== 'down' || !p || p.id == null || s.sheet) return false;
-      const t = trees[p.id]; s.picked = t.id;
-      if (t.d < 10) {
-        s.feedback = `太さ約${t.d}cm。まだ若い木です。植えてから15年ほど、太さ10〜15cmほどに育った木から掻きます。別の木を選んでください。`;
-        s.feedbackLevel = 'warn'; sfx('ng');
-      } else {
-        s.feedback = ''; s.feedbackLevel = ''; sfx('ok');
-        s.sheet = {
-          head: `太さ約${t.d}cm、植えてから15年ほどの木です`,
-          lines: ['この木から、この夏のあいだ漆を採ります。', '漆を採り終えた木は弱るため、冬に伐ります。この木にとって、最後の一年が始まります。'],
-          primary: '目立てへ',
-        };
+    // 叩いたとき（main.js が、指を動かさずに離したときに呼ぶ）
+    tap(p) {
+      if (!p || s.sheet) return false;
+      if (p.id != null) {
+        const t = trees[p.id];
+        const dist = Math.hypot(t.x - s.me.x, t.z - s.me.z);
+        if (dist <= WALK.reach) { inspect(t); return true; }
+        // 木の手前（自分の側）約1.1mまで歩いて、着いたら調べる
+        const ux = (s.me.x - t.x) / dist, uz = (s.me.z - t.z) / dist;
+        s.target = { x: t.x + ux * (t.r + 1.1), z: t.z + uz * (t.r + 1.1) }; s.goal = t.id;
+        return true;
       }
+      s.target = { x: clamp(p.x, -WALK.half, WALK.half), z: clamp(p.z, -WALK.half, WALK.half) }; s.goal = null; s.look = null;
       return true;
     },
-    update: noop, action: noop,
-    sheetNext() { s.sheet = null; s.done = true; },
-    world: () => ({ kind: 'forest', trees, picked: s.picked }),
+    // 向きを変える（3D：指で横になぞったとき）
+    turn(da) { s.yaw = wrap(s.yaw + da); s.target = null; s.goal = null; }, // なぞったら歩くのを止めて、向きの操作を優先する
+    pointer: () => false,
+    update(dt) { step(dt); },
+    action: noop,
+    sheetNext() {
+      if (s.step === 'decided') { s.sheet = null; s.done = true; return; }
+      const t = trees[s.look];
+      if (t && !tooThin(t) && s.sheet && s.sheet.secondary) { choose(t); return; } // 「この木に決める」
+      s.sheet = null; s.look = null;
+    },
+    sheetSecond() { s.sheet = null; s.look = null; }, // 「ほかの木を探す」
+    chosen: () => s.chosen,
+    world: () => ({ kind: 'walk', trees, me: s.me, yaw: s.yaw, target: s.target, look: s.look, checked: s.checked, sunny: SUNNY, half: WALK.half, picked: s.picked }),
   };
 }
 
