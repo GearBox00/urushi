@@ -1,0 +1,29 @@
+/* 情報サイトの共通の値。すべて DESIGN.md から。ここに無い値を足すときは、先に DESIGN.md を直す */
+:root {
+  --nama: #F1EBDD; --katsu: #6B4A2B; --ame: #A8692E; --sumi: #2A2622; --hi: #6E6358; --shu: #B5442C;
+  --kirikuchi: #D9CDB2;
+  --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi);
+  --line: rgba(110, 99, 88, 0.4);
+  --mincho: 'Shippori Mincho', serif; --mincho-b: 'Shippori Mincho B1', serif; --ui: 'BIZ UDPGothic', sans-serif;
+}
+body[data-season="shoka"]  { --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi); }
+body[data-season="seika"]  { --bg: #22301E; --main: #4F6E3A; --ink: var(--nama); --line: rgba(241, 235, 221, 0.3); }
+body[data-season="aki"]    { --bg: #EADFC8; --main: #A87C3C; --ink: var(--sumi); --hi: #665C51; } /* 補足の文字を読みやすく（DESIGN.md 4-2 の8） */
+body[data-season="fuyu"]   { --bg: #F3F2EE; --main: #8A8F94; --ink: var(--sumi); }
+body[data-season="mebuki"] { --bg: #EEF1E2; --main: #A7BF6A; --ink: var(--sumi); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--mincho); font-size: 16px; line-height: 1.9;
+  transition: background-color 1.2s ease, color 1.2s ease;
+  -webkit-text-size-adjust: 100%;
+}
+p { margin: 0 0 16px; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px; }
+.big { font-family: var(--mincho-b); font-weight: 500; font-size: 24px; color: var(--ame); }
+body[data-season="seika"] .big { color: var(--nama); }
+.note { font-family: var(--ui); font-size: 13px; color: var(--hi); line-height: 1.7; }
+body[data-season="seika"] .note { color: inherit; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一本の木の、最後の一年</title>
+<meta name="description" content="漆は、ウルシの木の樹液です。15年ほど育てた一本の木から、一年に採れるのは約200g。漆を採る一年を体験し、漆の正体・歴史・産地・いまの国産漆を読めます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;600;800&family=Shippori+Mincho:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+/* トップ：左に季節の名、中に本文、右端に一本の幹（DESIGN.md 4-1） */
+.kisetsu {
+  display: grid; grid-template-columns: 48px 1fr 44px; column-gap: 12px;
+  padding-left: 16px; max-width: 880px; margin: 0 auto;
+}
+.k-name {
+  writing-mode: vertical-rl; margin: 0; align-self: start; position: sticky; top: 24px;
+  font-family: var(--mincho-b); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: 0.08em;
+  padding-top: 48px;
+}
+.k-body { padding: 48px 0 96px; min-width: 0; }
+.miki { position: relative; }
+.miki svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.site { font-family: var(--ui); font-size: 13px; color: var(--hi); margin: 0 0 24px; }
+h1 { font-family: var(--mincho-b); font-weight: 800; font-size: 32px; line-height: 1.4; margin: 0 0 24px; }
+.lead { font-family: var(--mincho-b); font-weight: 600; font-size: 18px; line-height: 1.8; }
+.iriguchi { margin: 48px 0 0; border-top: 1px solid var(--ink); padding-top: 24px; }
+.iriguchi p { font-size: 15px; }
+.primary {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px;
+  background: var(--ink); color: var(--bg); text-decoration: none; border-radius: 2px;
+  font-family: var(--mincho-b); font-weight: 600; font-size: 16px;
+}
+.kizu-link { position: absolute; left: -12px; right: 0; height: 48px; display: block; z-index: 1; }
+.kizu-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.peji { margin-top: 96px; }
+.koyomi + .peji { margin-top: 0; }
+.peji h2 { font-family: var(--mincho-b); font-weight: 600; font-size: 24px; line-height: 1.5; margin: 0 0 8px; }
+.peji p { margin-bottom: 8px; }
+.yomu { display: inline-flex; align-items: center; min-height: 40px; font-family: var(--ui); font-size: 14px; }
+.koyomi { font-family: var(--ui); font-size: 14px; line-height: 1.7; border-left: 1px solid var(--line); padding-left: 12px; margin: 0 0 48px; }
+
+.owari { font-family: var(--ui); font-size: 12px; color: var(--hi); margin: 96px 0 0; }
+
+@media (min-width: 720px) {
+  .kisetsu { grid-template-columns: 64px minmax(0, 640px) 72px; column-gap: 24px; justify-content: center; padding-left: 20px; }
+  .k-name { font-size: 56px; }
+  h1 { font-size: 40px; }
+}
+</style>
+</head>
+<body data-season="shoka">
+<main>
+  <section class="kisetsu" data-season="shoka" aria-labelledby="t-top">
+    <p class="k-name">初夏</p>
+    <div class="k-body">
+      <p class="site">漆の情報サイト</p>
+      <h1 id="t-top">一本の木の、<br>最後の一年</h1>
+      <p class="lead">漆は、ウルシの木の樹液です。<br>植えて15〜20年たった木に傷を付け、にじみ出た樹液を少しずつ集めます。</p>
+      <p>一本の木から一年に採れるのは、約<span class="big">200</span>g。この一年が終わると、木は伐られ、根から次の芽が育ちます。</p>
+      <div class="iriguchi">
+        <p>右の幹の、一番上の傷から始められます。<br>6月から10月まで、職人の一年を指で体験できます。</p>
+        <a class="primary" href="taiken/">漆をとってみる</a>
+      </div>
+      <div class="peji">
+        <h2>漆ってなに？</h2>
+        <p>漆は、湿気の中で、酵素の働きで固まる塗料です。樹液の正体と、かぶれのことを読めます。</p>
+        <a class="yomu" href="nani/">読む</a>
+      </div>
+    </div>
+    <div class="miki" data-kisetsu="shoka">
+      <a class="kizu-link" href="taiken/" data-kizu="0"><span>最初の傷から、漆をとってみる</span></a>
+    </div>
+  </section>
+
+  <section class="kisetsu" data-season="seika" aria-label="盛夏">
+    <p class="k-name">盛夏</p>
+    <div class="k-body">
+      <p class="koyomi">7月下旬から8月下旬は「盛辺」。一年でいちばん多く、質のよい漆が採れます。</p>
+      <div class="peji">
+        <h2>一滴が器になるまで</h2>
+        <p>採ったばかりの乳白の漆は、かき混ぜる「なやし」と、熱で水分を飛ばす「くろめ」を経て、飴色の漆になります。そこから器に塗られるまでをたどります。</p>
+        <a class="yomu" href="utsuwa/">読む</a>
+      </div>
+    </div>
+    <div class="miki" data-kisetsu="seika"></div>
+  </section>
+
+  <section class="kisetsu" data-season="aki" aria-label="秋">
+    <p class="k-name">秋</p>
+    <div class="k-body">
+      <p class="koyomi">9月の「末辺」で量が減り、10月の「裏目掻き」で、木の半周ほどの長い傷を付けて一年の採取を終えます。</p>
+      <div class="peji">
+        <h2>9000年の漆</h2>
+        <p>漆を塗った製品で最も古いものの一つは、約9,000年前の装身具とされています。縄文から、いまの器までの長い歴史です。</p>
+        <a class="yomu" href="rekishi/">読む</a>
+      </div>
+      <div class="peji">
+        <h2>産地をたずねる</h2>
+        <p>輪島、会津、津軽、浄法寺。土地ごとに違う塗りと、その始まりをたずねます。</p>
+        <a class="yomu" href="sanchi/">読む</a>
+      </div>
+    </div>
+    <div class="miki" data-kisetsu="aki"></div>
+  </section>
+
+  <section class="kisetsu" data-season="fuyu" aria-label="冬">
+    <p class="k-name">冬</p>
+    <div class="k-body">
+      <p class="koyomi">11月から、掻き終えた木を伐ります。いまは、一年で掻き終えて伐る「殺し掻き」が主流です。</p>
+      <div class="peji">
+        <h2>いまの国産漆</h2>
+        <p>2024年に国内で使われた漆のうち、国内で採れたのは約<span class="big">5.7</span>%。残りの大部分は、中国から輸入されています。</p>
+        <a class="yomu" href="ima/">読む</a>
+      </div>
+      <div class="peji">
+        <h2>道具と言葉</h2>
+        <p>カマ、カンナ、ヘラ、タカッポ。初辺、盛辺、目立て、殺し掻き。漆掻きの道具と言葉を集めました。</p>
+        <a class="yomu" href="dougu/">読む</a>
+      </div>
+    </div>
+    <div class="miki" data-kisetsu="fuyu"></div>
+  </section>
+
+  <section class="kisetsu" data-season="mebuki" aria-label="芽吹き">
+    <p class="k-name">芽吹き</p>
+    <div class="k-body">
+      <p class="koyomi">伐った木の根から出た芽は、10〜15年ほどで、また漆を採れる木に育ちます。</p>
+      <div class="peji">
+        <h2>本物にふれる</h2>
+        <p>漆器に触れたり、塗りを体験したりできる場所を案内します。</p>
+        <a class="yomu" href="fureru/">読む</a>
+      </div>
+      <div class="peji">
+        <h2>このサイトについて</h2>
+        <p>このサイトで使った資料と、作った人のことです。</p>
+        <a class="yomu" href="about/">読む</a>
+      </div>
+      <p class="owari">このサイトは、自社の企画として作っています。</p>
+    </div>
+    <div class="miki" data-kisetsu="mebuki"></div>
+  </section>
+</main>
+<script src="js/miki.js"></script>
+</body>
+</html>

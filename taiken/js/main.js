@@ -206,7 +206,7 @@ function showKekka() {
       '本物は、6月から10月まで約20回掻いて、1本の木から1年で約180〜200g（牛乳瓶1本分ほど）です。',
       'いま日本で使われる漆のうち、国産は約6%です（2024年）。',
     ].filter(Boolean),
-    primary: { label: '漆について読む', fn: () => { location.href = '../shiru/'; } },
+    primary: { label: '漆について読む', fn: () => { location.href = '../'; } },
     secondary: { label: 'もう一度、はじめから', fn: () => { clearSave(); location.reload(); } },
   };
 }
