@@ -173,7 +173,7 @@ function rainSheet() {
   mainSheet = {
     head: '雨の日',
     lines: [
-      '4日後は雨でした。雨の日、職人は掻きません。雨水が傷口に入ると、木が傷を治す力が落ちて、腐ってしまうことがあるためです。',
+      '4日後は雨でした。雨の日、職人は掻きません。',
       '掻けば今日のぶんの漆は採れますが、木が大きく弱ります。',
     ],
     primary: { label: '休む（晴れた次の日へ）', fn: () => { sfx('ok'); kakiNext(); } },
@@ -204,7 +204,7 @@ function showKekka() {
       `職人がこの体験と同じ回数を、木を弱らせずに掻いた目安は約${Math.round(IDEAL_FULL)}gです。その${Math.round(ratio * 100)}%を採りました。`,
       treeLine(totals.tree), healthLine, sproutLine,
       '本物は、6月から10月まで約20回掻いて、1本の木から1年で約180〜200g（牛乳瓶1本分ほど）です。',
-      'いま日本で使われる漆のうち、国産は約6%です（2024年）。',
+      'いま日本で使われる漆のうち、国産は約5.7%です（2024年）。',
     ].filter(Boolean),
     primary: { label: '漆について読む', fn: () => { location.href = '../'; } },
     secondary: { label: 'もう一度、はじめから', fn: () => { clearSave(); location.reload(); } },

@@ -34,10 +34,10 @@ export const ROUNDS = [
 
 export const KIND_NAME = { shoka: '初漆', seika: '盛漆', aki: '末漆', urame: '裏目漆' };
 const QUALITY = {
-  shoka: '初漆は乾きが早く、いま一番好まれる漆です。量は多くありません。',
+  shoka: '初漆は乾きが早い漆です。量は多くありません。',
   seika: '盛漆は量が最も多く、質も良い漆です。よく伸びます。',
   aki: '末漆は量が減り、色が黒っぽくなります。',
-  urame: '裏目漆は乾きが遅く、下地に使われます。ほかの漆とは別にためます。',
+  urame: '裏目漆は、下地などに使われます。',
 };
 const kindOf = (r) => (r.kind === 'urame' ? 'urame' : r.season);
 
@@ -339,7 +339,7 @@ export function createKaki(opts = {}) {
     if (dep === 'shallow') info(lenText + kezuriText + '浅い溝です。木は弱りませんが、漆はあまり出ません。', 'warn');
     else if (dep === 'deep') info(lenText + kezuriText + '深い溝です。今回は多く出ますが、木が弱ります。', 'danger');
     else info(lenText + kezuriText + 'ちょうどよい深さです。', lenText ? 'warn' : 'good');
-    if (s.rain) { s.feedback += '雨水が傷口に入り、木が弱りました。'; s.feedbackLevel = 'danger'; }
+    if (s.rain) { s.feedback += '雨の中で掻いたため、木が弱りました。'; s.feedbackLevel = 'danger'; }
 
     if (r.mesashi) {
       setPhase('mesashi');
@@ -374,7 +374,7 @@ export function createKaki(opts = {}) {
     const k = kindOf(R());
     const carry = 'すくった漆はヘラに載ります。左下のタカッポ（漆をためる筒）まで運ぶと、たまります。';
     s.message = {
-      shoka: '乳白色の漆がにじんできます。初夏の漆は乾きが早く、すぐに褐色になって固まりはじめます。満ちたら、すぐにヘラですくいます。',
+      shoka: '乳白色の漆がにじんできます。初夏の漆は乾きが早く、すぐに固まりはじめます。満ちたら、すぐにヘラですくいます。',
       seika: '盛夏は漆がたくさん出ます。満ちた雫は下へ流れ落ちていくので、こぼれる前にヘラですくいます。',
       aki: '秋の漆は、にじむのがゆっくりで量も減ります。焦らず、満ちるのを待ってからすくいます。',
       urame: '裏目掻きの漆は、ゆっくりにじみます。満ちるのを待ってからすくいます。',
@@ -460,7 +460,7 @@ export function createKaki(opts = {}) {
     const lost = s.drops.filter((d) => d.lost).length;
     let rank = ratio >= 0.9 ? '見事' : ratio >= 0.7 ? '上々' : ratio >= 0.45 ? 'まずまず' : 'もう一息';
     let word;
-    if (s.issues.has('rain')) word = '雨の日は休むもんだ。傷が腐れば、木は長くもたない。';
+    if (s.issues.has('rain')) word = '雨の日は休むもんだ。木をいたわれ。';
     else if (s.issues.has('deep')) word = '欲張ったな。今日は多く採れたが、木が弱った。';
     else if (s.issues.has('spill')) word = '切り込みすぎだ。流れた漆は戻らない。';
     else if (lost >= 2) word = '流れ落ちたぶんがもったいない。盛夏は手早くすくう。';
