@@ -174,6 +174,7 @@ export function createKaki(opts = {}) {
       grams: s.grams, roundGrams: s.roundGrams, load: s.load, byKind: { ...s.byKind }, result: s.result, lastSpeed: s.lastSpeed,
       health: s.health, rain: s.rain, idealSum: s.idealSum, ideal: s.ideal, frameScraped: frameScraped(), frame: frame(),
       carrying: s.load > 0, demo: s.demo, tree: s.tree,
+      simTime: s.time, // 場面の中で進んだ時間（秒）。画面のコマが遅いと実際の時計より遅れる（点検で待つのに使う）
     };
   }
 
@@ -602,6 +603,8 @@ export function createKaki(opts = {}) {
   return {
     patch, state, setTool, pointer, update, action, nextRound, snapshot, restore, store, practiceAt,
     world: () => ({ kind: 'trunk', patch, focusV: s.grooveV + 0.3, rain: s.rain }),
+    // 点検用：雫の位置（cm）・いまの高さ・大きさ。画面の動きには使わない
+    debugDrops: () => s.drops.map((d) => ({ x: +d.x.toFixed(2), v: +dropV(d).toFixed(2), r: +dropR(d).toFixed(3), taken: !!d.taken, lost: !!d.lost })),
     redoRound() {
       s.grams -= s.roundGrams; s.byKind[kindOf(R())] -= s.roundGrams;
       s.health = s.healthAtStart; s.idealSum -= s.ideal; s.prevSeg = s.prevSegAtStart;

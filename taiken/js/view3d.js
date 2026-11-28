@@ -118,10 +118,11 @@ export function createView3D(container, barkImg) {
     const put=(mesh,i,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
       m4.compose(v4.set(x,y,z),q4.setFromEuler(e4.set(rx,ry,rz)),s4.set(sx,sy,sz));mesh.setMatrixAt(i,m4);
     };
-    // Ground cover belongs only to this scene; the shared seasonal ground stays intact.
-    const earth=new THREE.Mesh(new THREE.PlaneGeometry(120,120),flat(BG.shoka));
+    // この場面だけの地面（全場面で共通の季節の地面は、そのまま残す）
+    // 地面は3枚が2mm間隔で重なる。遠くで奥行きの見分けが粗くなり、ちらつかないよう polygonOffset で前後を決める（2026-11-29）
+    const earth=new THREE.Mesh(new THREE.PlaneGeometry(120,120),flat(BG.shoka,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
     earth.rotation.x=-Math.PI/2;earth.position.y=0.004;g.add(earth);
-    // A single, deterministic surface texture: leaf litter, soft earth and broken light.
+    // 地面の模様は1枚の絵で、毎回同じに描く：落ち葉、やわらかい土、木漏れ日
     const paper=document.createElement('canvas');paper.width=paper.height=1024;
     const c=paper.getContext('2d'), extent=world.half+2, pk=paper.width/(extent*2);
     c.fillStyle='#7FA05A';c.fillRect(0,0,1024,1024);
@@ -137,9 +138,9 @@ export function createView3D(container, barkImg) {
     c.globalAlpha=0.22;c.fillStyle='#6B4A2B';
     for(let i=0;i<4000;i++) {const x=rnd()*1024,y=rnd()*1024;c.beginPath();c.ellipse(x,y,1+rnd()*3,0.6,rnd()*Math.PI,0,Math.PI*2);c.fill();}
     const groundTex=new THREE.CanvasTexture(paper);groundTex.colorSpace=THREE.SRGBColorSpace;groundTex.anisotropy=4;
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(extent*2,extent*2),new THREE.MeshBasicMaterial({map:groundTex}));
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(extent*2,extent*2),new THREE.MeshBasicMaterial({map:groundTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     floor.rotation.x=-Math.PI/2;floor.position.y=0.006;g.add(floor);
-    // Root flare and a slight bend. The lower, tappable trunk remains near (x,z).
+    // 根元の広がりと、わずかな曲がり。叩いて選ぶ幹の下の方は (x,z) の近くに残す
     const tex=barkTex.clone();tex.repeat.set(1,5);tex.needsUpdate=true;
     const trunkGeo=new THREE.CylinderGeometry(0.5,1,1,10,8,true);trunkGeo.translate(0,0.5,0);
     const p=trunkGeo.attributes.position;
@@ -151,8 +152,8 @@ export function createView3D(container, barkImg) {
     const trunks=new THREE.InstancedMesh(trunkGeo,new THREE.MeshStandardMaterial({map:tex,roughness:1}),N);
     const branchGeo=new THREE.CylinderGeometry(0.3,1,1,5,1,true);
     const branches=new THREE.InstancedMesh(branchGeo,mat(COL.hi),N*5);
-    // One reusable compound leaf: five opposed pairs and one terminal leaflet.
-    // Six triangles per curved leaflet; no transparent cards or sorting artefacts.
+    // 使い回す1枚の複葉：向かい合う小葉5対と、先端の小葉1枚
+    // 曲がった小葉1枚を三角6つで作る（透けた板を使わないので、重なり順の乱れが出ない）
     const verts=[],cols=[],palette=[new THREE.Color(COL.leaf),new THREE.Color(GROUND.shoka),new THREE.Color(GROUND.mebuki)];
     const triangle=(a,b,d,color)=>{for(const v of [a,b,d]){verts.push(...v);cols.push(color.r,color.g,color.b);}};
     const leaf=(x,z,dx,dz,len,width)=>{
@@ -187,7 +188,7 @@ export function createView3D(container, barkImg) {
       }
     });
     g.add(trunks,branches,crowns);
-    // Nearby grass only; thin shared blades do not obstruct trunk selection.
+    // 草は近くだけに生やす。細い草は、幹を叩いて選ぶ邪魔にならない
     const grassGeo=new THREE.BufferGeometry();
     grassGeo.setAttribute('position',new THREE.Float32BufferAttribute([-0.025,0,0,0.025,0,0,0.06,0.32,0, 0,0,-0.025,0,0,0.025,-0.04,0.23,0.04],3));grassGeo.computeVertexNormals();
     const grass=new THREE.InstancedMesh(grassGeo,flat(COL.leaf,{side:THREE.DoubleSide}),180);
@@ -203,7 +204,7 @@ export function createView3D(container, barkImg) {
     return {
       group: g, fog: [6, 26],
       update(w) {
-        // Keep the same world-anchored tufts while moving; rebuild only across a 2m cell.
+        // 歩いても草は同じ場所に残し、2mの区画をまたいだときだけ並べ直す
         const cellX=Math.floor(w.me.x/2),cellZ=Math.floor(w.me.z/2);
         if(cellX!==grassX||cellZ!==grassZ){
           grassX=cellX;grassZ=cellZ;let n=0;

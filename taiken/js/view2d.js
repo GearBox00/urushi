@@ -101,8 +101,8 @@ export function createView2D(canvas, img) {
     const S = C.season[season];
     geo.k = Math.min(W, H) / 13;
     const X = (x) => W / 2 + (x - w.me.x) * geo.k, Z = (z) => H * 0.6 + (z - w.me.z) * geo.k;
-    // Static ink drawing, at a fixed world resolution: walking only copies this canvas.
-    // The cache belongs to this view, never to the shared world or hit geometry.
+    // 林の絵は、決まった細かさで一度だけ描いておき、歩くときはそれを写すだけにする。
+    // 描いた絵はこの表示の中だけで持ち、当たり判定や場面のデータとは分けておく。
     if (!geo.walkArt || geo.walkArt.trees !== w.trees || geo.walkArt.season !== season) {
       const pad = 2, size = (w.half + pad) * 2, scale = 64;
       const paper = document.createElement('canvas');
@@ -120,14 +120,14 @@ export function createView2D(canvas, img) {
         c.closePath();c.fill();c.restore();
       };
       c.fillStyle=S.bg;c.fillRect(-origin,-origin,size,size);
-      // Broken washes leave the paper visible; no rectangular map boundary or grid.
+      // ところどころ紙の地を残すように淡く色を置く（地図の四角い枠や方眼は描かない）
       for(let i=0;i<260;i++) {
         const x=(rnd()*2-1)*w.half,z=(rnd()*2-1)*w.half;
         const sunlit=Math.hypot(x-w.sunny.x,z-w.sunny.z)<w.sunny.r;
         wash(x,z,0.6+rnd()*1.7,0.3+rnd()*0.8,sunlit?C.nama:S.main,sunlit?0.28:0.06);
       }
       wash(w.sunny.x,w.sunny.z,w.sunny.r,w.sunny.r*0.88,C.nama,0.48);
-      // Sparse small brush marks for earth, fallen leaves and grass.
+      // 土・落ち葉・草を、小さな筆の跡としてまばらに描く
       c.lineWidth=0.012;
       for(let i=0;i<1500;i++) {
         const x=(rnd()*2-1)*w.half,z=(rnd()*2-1)*w.half;
@@ -145,22 +145,24 @@ export function createView2D(canvas, img) {
       for(const t of w.trees) {
         seed=(t.id+1)*7919;
         c.save();c.translate(t.x,t.z);
-        // Open, asymmetric canopy; branch tips carry odd-pinnate leaves.
-        const spread=0.64+rnd()*0.22+t.d*0.012, turn=rnd()*Math.PI*2;
-        for(let b=0;b<5;b++) {
-          const angle=turn+b*Math.PI*2/5+(rnd()-0.5)*0.45;
-          c.save();c.rotate(angle);const reach=spread*(0.74+rnd()*0.35);
+        // 枝を広げた、左右のそろわない樹冠。枝の先に、羽のような葉（奇数羽状複葉）が付く
+        // 枝の数・向き・長さを木ごとに変え、どの木も同じ星形に見えないようにする（2026-11-29 ユーザー指示）
+        const spread=0.5+rnd()*0.3+t.d*0.018, turn=rnd()*Math.PI*2, nb=4+Math.floor(rnd()*3);
+        for(let b=0;b<nb;b++) {
+          const angle=turn+(b+(rnd()-0.5)*0.8)*Math.PI*2/nb;
+          c.save();c.rotate(angle);const reach=spread*(0.55+rnd()*0.6), bend=(rnd()-0.5)*0.3;
           c.strokeStyle=C.hi;c.globalAlpha=0.55;c.lineWidth=0.018;
-          c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(0.10,reach*0.5,0,reach);c.stroke();
-          for(let j=0;j<4;j++) {
-            const y=0.23+reach*j*0.17,len=(0.31-j*0.025)*(0.85+rnd()*0.3);
+          c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(bend,reach*0.5,0,reach);c.stroke();
+          const pairs=Math.max(2,Math.min(5,Math.round(reach*4.5)));
+          for(let j=0;j<pairs;j++) {
+            const y=0.18+(reach-0.25)*j/pairs,len=(0.31-j*0.025)*(0.85+rnd()*0.3);
             const col=(b+j)%3?S.main:C.season.seika.main;
             leaflet(0,y,len,0.085,-1.05+(rnd()-0.5)*0.25,col,0.70);
             leaflet(0,y+0.045,len*0.92,0.08,1.05+(rnd()-0.5)*0.25,col,0.62);
           }
           leaflet(0,reach*0.79,0.29,0.09,0,S.main,0.76);c.restore();
         }
-        // Exaggerate diameter consistently for readability, not by selectable status.
+        // 幹は見やすさのため、どの木にも同じ倍率で太く描く（掻ける木かどうかで変えない）
         const r=Math.max(0.07,t.r*TRUNK_LOOK); // 幹は実際の太さの7倍（どの木にも同じ倍率。2026-11-26 ユーザー指示）
         c.globalAlpha=0.8;c.strokeStyle=C.hi;c.lineWidth=0.025;
         for(let b=0;b<3;b++){const a=turn+b*2.1;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*(r+0.09),Math.sin(a)*(r+0.09));c.stroke();}
