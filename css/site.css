@@ -1,29 +1,64 @@
-/* 情報サイトの共通の値。すべて DESIGN.md から。ここに無い値を足すときは、先に DESIGN.md を直す */
+/* 情報サイトの共通の値（DESIGN.md 8章：漆黒の器に額装し、生成りの紙で読む）。ここに無い値を足すときは、先に DESIGN.md を直す */
 :root {
-  --nama: #F1EBDD; --katsu: #6B4A2B; --ame: #A8692E; --sumi: #2A2622; --hi: #6E6358; --shu: #B5442C;
-  --kirikuchi: #D9CDB2;
-  --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi);
-  --line: rgba(110, 99, 88, 0.4);
-  --mincho: 'Shippori Mincho', serif; --mincho-b: 'Shippori Mincho B1', serif; --ui: 'BIZ UDPGothic', sans-serif;
+  --shikkoku: #14110F; --kinari: #F3EFE6; --sumi: #2A2622; --hi: #6B6257;
+  --kin: #C9A84C; --shu: #9A1F2B; --nama: #F1EBDD; --katsu: #6B4A2B;
+  --bg: #F3EFE6; --ink: var(--sumi);
+  --line: rgba(107, 98, 87, 0.35); --line-dark: rgba(201, 168, 76, 0.35);
+  --mincho: 'Shippori Mincho B1', serif;
+  --gothic: 'Zen Kaku Gothic New', sans-serif;
+  --gap: 72px;
 }
-body[data-season="shoka"]  { --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi); }
-body[data-season="seika"]  { --bg: #22301E; --main: #4F6E3A; --ink: var(--nama); --line: rgba(241, 235, 221, 0.3); }
-body[data-season="aki"]    { --bg: #EADFC8; --main: #A87C3C; --ink: var(--sumi); --hi: #665C51; } /* 補足の文字を読みやすく（DESIGN.md 4-2 の8） */
-body[data-season="fuyu"]   { --bg: #F3F2EE; --main: #8A8F94; --ink: var(--sumi); }
-body[data-season="mebuki"] { --bg: #EEF1E2; --main: #A7BF6A; --ink: var(--sumi); }
+/* 季節の地は、生成りの中で少しずらす程度（8-1） */
+body[data-season="shoka"]  { --bg: #F3EFE6; }
+body[data-season="seika"]  { --bg: #EEE8DA; }
+body[data-season="aki"]    { --bg: #F2EADB; }
+body[data-season="fuyu"]   { --bg: #F4F2ED; }
+body[data-season="mebuki"] { --bg: #F1F0E5; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg); color: var(--ink);
-  font-family: var(--mincho); font-size: 16px; line-height: 1.9;
-  transition: background-color 1.2s ease, color 1.2s ease;
+  font-family: var(--gothic); font-size: 16px; line-height: 1.85; letter-spacing: 0.04em;
+  transition: background-color 1.2s ease;
   -webkit-text-size-adjust: 100%;
 }
 p { margin: 0 0 16px; }
-a { color: inherit; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px; }
-.big { font-family: var(--mincho-b); font-weight: 500; font-size: 24px; color: var(--ame); }
-body[data-season="seika"] .big { color: var(--nama); }
-.note { font-family: var(--ui); font-size: 13px; color: var(--hi); line-height: 1.7; }
-body[data-season="seika"] .note { color: inherit; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--shu); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.big { font-family: var(--mincho); font-weight: 600; font-size: 24px; color: var(--shu); letter-spacing: 0.02em; }
+.note { font-size: 13px; color: var(--hi); line-height: 1.75; }
+
+/* 上の帯（8-4 の1） */
+.obi { position: sticky; top: 0; z-index: 10; background: var(--shikkoku); color: var(--kinari); }
+.obi-in { max-width: 1120px; margin: 0 auto; height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.obi .logo { font-family: var(--mincho); font-weight: 600; font-size: 16px; letter-spacing: 0.12em; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.btn-shu {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 18px;
+  background: var(--shu); color: var(--kinari); text-decoration: none; border-radius: 2px;
+  font-family: var(--mincho); font-weight: 600; font-size: 15px; letter-spacing: 0.1em; white-space: nowrap;
+}
+.btn-shu.large { min-height: 56px; padding: 10px 32px; font-size: 18px; }
+
+/* 漆黒の面（塗り面の光をぼかしで表す。8-3 の5） */
+.kuro {
+  background: radial-gradient(ellipse 80% 70% at 72% 30%, #2A1213 0%, #1A1412 45%, var(--shikkoku) 75%);
+  color: var(--kinari);
+}
+.fuda { font-family: var(--gothic); font-weight: 500; font-size: 12px; letter-spacing: 0.25em; color: var(--kin); margin: 0 0 16px; }
+
+/* 体験への入口の帯と足もと（8-4 の4・5） */
+.iriguchi-obi { text-align: center; padding: 72px 20px; }
+.iriguchi-obi .midashi { font-family: var(--mincho); font-weight: 600; font-size: 24px; letter-spacing: 0.12em; margin: 0 0 12px; }
+.iriguchi-obi p { color: rgba(243, 239, 230, 0.85); }
+.ashimoto { background: var(--shikkoku); color: rgba(243, 239, 230, 0.82); border-top: 1px solid var(--line-dark); }
+.ashimoto-in { max-width: 1120px; margin: 0 auto; padding: 48px 20px 40px; font-size: 13px; }
+.ashimoto ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+.ashimoto li a { display: inline-flex; min-height: 40px; align-items: center; text-decoration: none; }
+.ashimoto li a:hover { color: var(--kin); }
+.ashimoto .owari { color: rgba(243, 239, 230, 0.7); margin: 0; }
+
+@media (min-width: 720px) {
+  :root { --gap: 112px; }
+  .ashimoto ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 @media (prefers-reduced-motion: reduce) { body { transition: none; } }

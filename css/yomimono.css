@@ -1,60 +1,67 @@
-/* 読み物のページの型（DESIGN.md 4章の2：季節の名を左に縦書き、本文はその右。カードは使わない） */
-.page { max-width: 760px; margin: 0 auto; padding: 16px 20px 96px; }
-.nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); font-family: var(--ui); font-size: 14px; }
-.nav a { min-height: 44px; display: inline-flex; align-items: center; }
-.head { display: grid; grid-template-columns: auto 1fr; gap: 16px; margin: 48px 0; }
-.k-name { writing-mode: vertical-rl; margin: 0; font-family: var(--mincho-b); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: 0.08em; }
-.head h1 { font-family: var(--mincho-b); font-weight: 800; font-size: 32px; line-height: 1.4; margin: 0 0 16px; }
-.head .lead { font-family: var(--mincho-b); font-weight: 600; font-size: 18px; line-height: 1.8; margin: 0; }
-.head-text { align-self: end; }
+/* 読み物のページの型（DESIGN.md 8-4 の4：漆黒の頭 → 目次 → 生成りの本文 → 出典 → 漆黒の入口の帯） */
+.atama { padding: 56px 20px 64px; }
+.atama-in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }
+.k-name { writing-mode: vertical-rl; margin: 0; font-family: var(--mincho); font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: 0.2em; color: var(--kin); border-left: 1px solid var(--line-dark); padding-left: 14px; }
+.atama h1 { font-family: var(--mincho); font-weight: 800; font-size: 32px; line-height: 1.45; letter-spacing: 0.1em; margin: 0 0 16px; }
+.atama .lead { font-family: var(--mincho); font-weight: 600; font-size: 17px; line-height: 1.9; letter-spacing: 0.06em; margin: 0; color: rgba(243, 239, 230, 0.9); }
 
-.sec { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; margin-top: 96px; }
-.sec > .mark { writing-mode: vertical-rl; font-family: var(--mincho-b); font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: 0.08em; color: var(--hi); }
-body[data-season="seika"] .sec > .mark { color: inherit; opacity: 0.7; }
-.sec h2 { font-family: var(--mincho-b); font-weight: 600; font-size: 24px; line-height: 1.5; margin: 0 0 16px; }
-.sec h3 { font-family: var(--mincho-b); font-weight: 600; font-size: 18px; line-height: 1.6; margin: 24px 0 8px; }
-sup { font-family: var(--ui); font-size: 11px; line-height: 0; }
+.page { max-width: 720px; margin: 0 auto; padding: 0 20px var(--gap); }
 
-table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 14px; line-height: 1.7; }
-th, td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
-th { font-family: var(--mincho-b); font-weight: 600; white-space: nowrap; }
+/* 目次 */
+.mokuji { margin: 48px 0 0; padding: 20px 0 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.mokuji p { font-family: var(--mincho); font-weight: 600; font-size: 14px; letter-spacing: 0.2em; margin: 0 0 8px; }
+.mokuji ol { list-style: none; margin: 0; padding: 0; }
+.mokuji li a { display: flex; gap: 14px; align-items: baseline; min-height: 40px; padding: 6px 0; text-decoration: none; font-size: 15px; }
+.mokuji li a:hover { color: var(--shu); }
+.mokuji .no { font-family: var(--mincho); font-weight: 600; color: var(--shu); min-width: 4.5em; font-size: 13px; letter-spacing: 0.08em; }
+
+/* 節 */
+.sec { margin-top: var(--gap); scroll-margin-top: 72px; }
+.sec > .mark { display: block; font-family: var(--mincho); font-weight: 600; font-size: 13px; letter-spacing: 0.2em; color: var(--shu); margin-bottom: 6px; }
+.sec h2 { font-family: var(--mincho); font-weight: 600; font-size: 25px; line-height: 1.55; letter-spacing: 0.08em; margin: 0 0 24px; padding-bottom: 14px; position: relative; }
+.sec h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 40px; height: 2px; background: var(--shu); }
+.sec h3 { font-family: var(--mincho); font-weight: 600; font-size: 18px; line-height: 1.6; letter-spacing: 0.06em; margin: 32px 0 8px; }
+sup { font-size: 11px; line-height: 0; color: var(--hi); letter-spacing: 0; }
+b { font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 14px; line-height: 1.75; }
+th, td { text-align: left; vertical-align: top; padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); }
+tr:first-child th, tr:first-child td { border-top: 1px solid var(--line); }
+th { font-family: var(--mincho); font-weight: 600; white-space: nowrap; letter-spacing: 0.06em; }
 dl { margin: 0; border-top: 1px solid var(--line); }
-dl > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line); } /* スマホは用語の下に説明 */
-dt { font-family: var(--mincho-b); font-weight: 600; }
-dt small { display: inline-block; margin-left: 8px; font-family: var(--ui); font-weight: 400; font-size: 12px; color: var(--hi); }
-dd { margin: 0; font-size: 15px; line-height: 1.8; }
+dl > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); } /* スマホは用語の下に説明 */
+dt { font-family: var(--mincho); font-weight: 600; font-size: 17px; letter-spacing: 0.06em; }
+dt small { display: inline-block; margin-left: 8px; font-family: var(--gothic); font-weight: 400; font-size: 12px; color: var(--hi); letter-spacing: 0.04em; }
+dd { margin: 0; font-size: 15px; line-height: 1.85; }
 ol.steps { margin: 0 0 16px; padding-left: 1.6em; }
 ol.steps li { margin-bottom: 8px; }
-ol.steps b { font-family: var(--mincho-b); font-weight: 600; }
+ol.steps b { font-family: var(--mincho); font-weight: 600; }
 
-.warn { border-left: 2px solid var(--shu); padding-left: 12px; }
-.year { font-family: var(--mincho-b); font-weight: 500; font-size: 24px; color: var(--ame); }
-body[data-season="seika"] .year { color: var(--nama); }
+.warn { border-left: 2px solid var(--shu); padding-left: 14px; }
+.year { font-family: var(--mincho); font-weight: 600; font-size: 24px; color: var(--shu); letter-spacing: 0.02em; }
 
-.go { margin-top: 96px; border-top: 1px solid var(--ink); padding-top: 24px; }
-.primary { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px; background: var(--ink); color: var(--bg); text-decoration: none; border-radius: 2px; font-family: var(--mincho-b); font-weight: 600; font-size: 16px; }
+/* 本文の中の「体験へ」の案内（旧 .go）は、下の漆黒の入口の帯にまとめる */
+.go { display: none; }
 
-.src { margin-top: 96px; font-family: var(--ui); font-size: 12px; line-height: 1.7; color: var(--hi); }
-body[data-season="seika"] .src { color: inherit; opacity: 0.8; }
-.src ol { padding-left: 20px; }
+.src { margin-top: var(--gap); font-size: 12px; line-height: 1.75; color: var(--hi); letter-spacing: 0.02em; }
+.src > p { font-family: var(--mincho); font-weight: 600; font-size: 14px; color: var(--ink); letter-spacing: 0.15em; }
+.src ol { padding-left: 22px; }
 .src li { margin-bottom: 8px; overflow-wrap: anywhere; }
 
-.pager { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid var(--line); padding-top: 16px; font-family: var(--ui); font-size: 14px; }
-.pager a { display: inline-flex; align-items: center; min-height: 44px; }
+.pager { max-width: 720px; margin: 32px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid var(--line-dark); padding-top: 16px; font-size: 14px; text-align: left; }
+.pager a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: var(--kin); }
 .pager .next { justify-self: end; text-align: right; }
 
 /* 道具の絵（体験と同じ線画） */
 .dougu-e { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; display: block; margin-bottom: 4px; }
 
 /* 産地の点の地図 */
-.chizu { width: 100%; max-width: 420px; height: auto; display: block; margin: 8px 0 8px; }
-.chizu text { font-family: var(--mincho-b); font-weight: 600; font-size: 12px; fill: var(--ink); }
+.chizu { width: 100%; max-width: 440px; height: auto; display: block; margin: 16px 0 8px; }
+.chizu text { font-family: var(--mincho); font-weight: 600; font-size: 12px; fill: var(--ink); }
 
 @media (min-width: 720px) {
+  .atama { padding: 88px 20px 96px; }
+  .k-name { font-size: 40px; }
+  .atama h1 { font-size: 42px; }
   dl > div { grid-template-columns: 9em minmax(0, 1fr); gap: 16px; }
-  .k-name { font-size: 56px; }
-  .head h1 { font-size: 40px; }
-  .sec { grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
-  .sec > .mark { font-size: 24px; }
 }
-body[data-season="seika"] dt small { color: inherit; opacity: 0.75; }

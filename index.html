@@ -3,78 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>一本の木の、最後の一年</title>
+<title>一本の木の、最後の一年｜漆の情報サイト</title>
 <meta name="description" content="漆は、ウルシの木の樹液です。15年ほど育てた一本の木から、一年に採れるのは約200g。漆を採る一年を体験し、漆の正体・歴史・産地・いまの国産漆を読めます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;600;800&family=Shippori+Mincho:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <style>
-/* トップ：左に季節の名、中に本文、右端に一本の幹（DESIGN.md 4-1） */
-.kisetsu {
-  display: grid; grid-template-columns: 48px 1fr 44px; column-gap: 12px;
-  padding-left: 16px; max-width: 880px; margin: 0 auto;
+/* トップ（DESIGN.md 8-4 の2・3） */
+.hajime { min-height: 88svh; display: flex; align-items: stretch; }
+.hajime-in {
+  width: 100%; max-width: 1120px; margin: 0 auto; padding: 40px 20px 56px;
+  /* スマホ：上に縦書きの題字、下に文章。右に幹が通る */
+  display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 16px; grid-template-rows: auto auto;
 }
-.k-name {
-  writing-mode: vertical-rl; margin: 0; align-self: start; position: sticky; top: 24px;
-  font-family: var(--mincho-b); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: 0.08em;
-  padding-top: 48px;
+.hajime-text { grid-column: 1; grid-row: 2; margin-top: 36px; }
+.hajime .lead { font-family: var(--mincho); font-weight: 600; font-size: 16px; line-height: 2; letter-spacing: 0.08em; color: rgba(243, 239, 230, 0.92); margin: 0 0 12px; }
+.hajime .sub { font-size: 14px; color: rgba(243, 239, 230, 0.8); margin: 0 0 28px; }
+.hajime .big { color: var(--kin); }
+.daiji {
+  grid-column: 1; grid-row: 1; justify-self: end;
+  writing-mode: vertical-rl; margin: 0;
+  font-family: var(--mincho); font-weight: 800; font-size: 40px; line-height: 1.5; letter-spacing: 0.18em;
 }
-.k-body { padding: 48px 0 96px; min-width: 0; }
+.hajime .miki { grid-column: 2; grid-row: 1 / span 2; }
+.hajime .miki { position: relative; min-height: 420px; }
 .miki { position: relative; }
-.miki svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-.site { font-family: var(--ui); font-size: 13px; color: var(--hi); margin: 0 0 24px; }
-h1 { font-family: var(--mincho-b); font-weight: 800; font-size: 32px; line-height: 1.4; margin: 0 0 24px; }
-.lead { font-family: var(--mincho-b); font-weight: 600; font-size: 18px; line-height: 1.8; }
-.iriguchi { margin: 48px 0 0; border-top: 1px solid var(--ink); padding-top: 24px; }
-.iriguchi p { font-size: 15px; }
-.primary {
-  display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px;
-  background: var(--ink); color: var(--bg); text-decoration: none; border-radius: 2px;
-  font-family: var(--mincho-b); font-weight: 600; font-size: 16px;
-}
-.kizu-link { position: absolute; left: -12px; right: 0; height: 48px; display: block; z-index: 1; }
+.miki svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.kizu-link { position: absolute; left: -14px; right: -14px; height: 48px; display: block; z-index: 1; }
 .kizu-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.kizu-tag { position: absolute; right: calc(100% + 10px); white-space: nowrap; font-size: 12px; letter-spacing: 0.2em; color: var(--kin); }
 
-.peji { margin-top: 96px; }
-.koyomi + .peji { margin-top: 0; }
-.peji h2 { font-family: var(--mincho-b); font-weight: 600; font-size: 24px; line-height: 1.5; margin: 0 0 8px; }
-.peji p { margin-bottom: 8px; }
-.yomu { display: inline-flex; align-items: center; min-height: 40px; font-family: var(--ui); font-size: 14px; }
-.koyomi { font-family: var(--ui); font-size: 14px; line-height: 1.7; border-left: 1px solid var(--line); padding-left: 12px; margin: 0 0 48px; }
-
-.owari { font-family: var(--ui); font-size: 12px; color: var(--hi); margin: 96px 0 0; }
+/* 季節の節（生成り） */
+.kisetsu { display: grid; grid-template-columns: 28px minmax(0, 1fr) 40px; column-gap: 14px; max-width: 1120px; margin: 0 auto; padding-left: 20px; }
+.k-name {
+  writing-mode: vertical-rl; margin: 0; align-self: start; position: sticky; top: 76px; padding-top: var(--gap);
+  font-family: var(--mincho); font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: 0.3em; color: var(--hi);
+}
+.k-body { padding: var(--gap) 0 0; min-width: 0; }
+.kisetsu:last-of-type .k-body { padding-bottom: var(--gap); }
+.koyomi { font-family: var(--mincho); font-weight: 600; font-size: 16px; line-height: 2; letter-spacing: 0.06em; margin: 0 0 40px; }
+.peji { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; padding: 24px 0; border-top: 1px solid var(--line); }
+.peji:last-child { border-bottom: 1px solid var(--line); }
+.peji .no { font-family: var(--mincho); font-weight: 600; font-size: 14px; color: var(--shu); letter-spacing: 0.1em; padding-top: 6px; }
+.peji h2 { font-family: var(--mincho); font-weight: 600; font-size: 22px; line-height: 1.5; letter-spacing: 0.08em; margin: 0 0 8px; }
+.peji p { font-size: 15px; margin: 0 0 4px; }
+.yomu { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; letter-spacing: 0.12em; }
 
 @media (min-width: 720px) {
-  .kisetsu { grid-template-columns: 64px minmax(0, 640px) 72px; column-gap: 24px; justify-content: center; padding-left: 20px; }
-  .k-name { font-size: 56px; }
-  h1 { font-size: 40px; }
+  .hajime-in { grid-template-columns: minmax(0, 1fr) 96px auto; grid-template-rows: auto; column-gap: 56px; padding: 72px 40px 88px; }
+  .hajime-text { grid-column: 1; grid-row: 1; align-self: center; margin-top: 0; max-width: 560px; justify-self: end; }
+  .daiji { grid-column: 3; grid-row: 1; align-self: start; }
+  .hajime .miki { grid-column: 2; grid-row: 1; }
+  .daiji { font-size: 60px; }
+  .hajime .lead { font-size: 19px; }
+  .hajime .miki { min-height: 520px; }
+  .kisetsu { grid-template-columns: 56px minmax(0, 720px) 72px; column-gap: 40px; justify-content: center; padding-left: 20px; }
+  .k-name { font-size: 30px; }
 }
 </style>
 </head>
 <body data-season="shoka">
+<header class="obi"><div class="obi-in">
+  <a class="logo" href="./">漆の情報サイト</a>
+  <a class="btn-shu" href="taiken/">漆をとってみる</a>
+</div></header>
+
 <main>
-  <section class="kisetsu" data-season="shoka" aria-labelledby="t-top">
+  <section class="hajime kuro" data-season="shoka" aria-labelledby="t-top">
+    <div class="hajime-in">
+      <div class="hajime-text">
+        <p class="fuda">漆の情報サイト</p>
+        <p class="lead">漆は、ウルシの木の樹液です。<br>植えて15〜20年たった木に傷を付け、にじみ出た樹液を、少しずつ集めます。</p>
+        <p class="sub">一本の木から一年に採れるのは、約<span class="big">200</span>g。この一年が終わると木は伐られ、根から次の芽が育ちます。</p>
+        <a class="btn-shu large" href="taiken/">漆をとってみる</a>
+      </div>
+      <div class="miki" data-kisetsu="hajime">
+        <a class="kizu-link" href="taiken/" data-kizu="0"><span>最初の傷から、漆をとってみる</span></a>
+      </div>
+      <h1 class="daiji" id="t-top">一本の木の、<br>最後の一年</h1>
+    </div>
+  </section>
+
+  <section class="kisetsu" data-season="shoka" aria-label="初夏">
     <p class="k-name">初夏</p>
     <div class="k-body">
-      <p class="site">漆の情報サイト</p>
-      <h1 id="t-top">一本の木の、<br>最後の一年</h1>
-      <p class="lead">漆は、ウルシの木の樹液です。<br>植えて15〜20年たった木に傷を付け、にじみ出た樹液を少しずつ集めます。</p>
-      <p>一本の木から一年に採れるのは、約<span class="big">200</span>g。この一年が終わると、木は伐られ、根から次の芽が育ちます。</p>
-      <div class="iriguchi">
-        <p>右の幹の、一番上の傷から始められます。<br>6月から10月まで、職人の一年を指で体験できます。</p>
-        <a class="primary" href="taiken/">漆をとってみる</a>
-      </div>
+      <p class="koyomi">6月、山に入って木を選び、目印の傷を付けるところから、漆の一年が始まります。</p>
       <div class="peji">
-        <h2>漆ってなに？</h2>
-        <p>漆は、湿気の中で、酵素の働きで固まる塗料です。樹液の正体と、かぶれのことを読めます。</p>
-        <a class="yomu" href="nani/">読む</a>
+        <span class="no">一</span>
+        <div>
+          <h2>漆ってなに？</h2>
+          <p>漆は、湿気の中で、酵素の働きで固まる塗料です。樹液の正体と、かぶれのことを読めます。</p>
+          <a class="yomu" href="nani/">読む</a>
+        </div>
       </div>
     </div>
-    <div class="miki" data-kisetsu="shoka">
-      <a class="kizu-link" href="taiken/" data-kizu="0"><span>最初の傷から、漆をとってみる</span></a>
-    </div>
+    <div class="miki" data-kisetsu="shoka"></div>
   </section>
 
   <section class="kisetsu" data-season="seika" aria-label="盛夏">
@@ -82,9 +106,12 @@ h1 { font-family: var(--mincho-b); font-weight: 800; font-size: 32px; line-heigh
     <div class="k-body">
       <p class="koyomi">7月下旬から8月下旬は「盛辺」。一年でいちばん多く、質のよい漆が採れます。</p>
       <div class="peji">
-        <h2>一滴が器になるまで</h2>
-        <p>採ったばかりの乳白の漆は、かき混ぜる「なやし」と、熱で水分を飛ばす「くろめ」で、塗る漆に整えられます。そこから器に塗られるまでをたどります。</p>
-        <a class="yomu" href="utsuwa/">読む</a>
+        <span class="no">二</span>
+        <div>
+          <h2>一滴が器になるまで</h2>
+          <p>採ったばかりの乳白の漆は、かき混ぜる「なやし」と、熱で水分を飛ばす「くろめ」で、塗る漆に整えられます。そこから器に塗られるまでをたどります。</p>
+          <a class="yomu" href="utsuwa/">読む</a>
+        </div>
       </div>
     </div>
     <div class="miki" data-kisetsu="seika"></div>
@@ -95,14 +122,20 @@ h1 { font-family: var(--mincho-b); font-weight: 800; font-size: 32px; line-heigh
     <div class="k-body">
       <p class="koyomi">9月の「末辺」で量が減り、10月の「裏目掻き」で、木の半周ほどの長い傷を付けて一年の採取を終えます。</p>
       <div class="peji">
-        <h2>9000年の漆</h2>
-        <p>漆を塗った製品で最も古いものの一つは、約9,000年前の装身具とされています。縄文から、いまの器までの長い歴史です。</p>
-        <a class="yomu" href="rekishi/">読む</a>
+        <span class="no">三</span>
+        <div>
+          <h2>9000年の漆</h2>
+          <p>漆を塗った製品で最も古いものの一つは、約9,000年前の装身具とされています。縄文から明治までの歴史です。</p>
+          <a class="yomu" href="rekishi/">読む</a>
+        </div>
       </div>
       <div class="peji">
-        <h2>産地をたずねる</h2>
-        <p>輪島、会津、津軽、浄法寺。土地ごとに違う塗りと、その始まりをたずねます。</p>
-        <a class="yomu" href="sanchi/">読む</a>
+        <span class="no">四</span>
+        <div>
+          <h2>産地をたずねる</h2>
+          <p>輪島、会津、津軽、浄法寺。土地ごとに違う塗りと、その始まりをたずねます。</p>
+          <a class="yomu" href="sanchi/">読む</a>
+        </div>
       </div>
     </div>
     <div class="miki" data-kisetsu="aki"></div>
@@ -113,14 +146,20 @@ h1 { font-family: var(--mincho-b); font-weight: 800; font-size: 32px; line-heigh
     <div class="k-body">
       <p class="koyomi">11月から、掻き終えた木を伐ります。いまは、一年で掻き終えて伐る「殺し掻き」が主流です。</p>
       <div class="peji">
-        <h2>いまの国産漆</h2>
-        <p>2024年に国内で使われた漆のうち、国内で採れたのは約<span class="big">5.7</span>%。残りの大部分は、中国から輸入されています。</p>
-        <a class="yomu" href="ima/">読む</a>
+        <span class="no">五</span>
+        <div>
+          <h2>いまの国産漆</h2>
+          <p>2024年に国内で使われた漆のうち、国内で採れたのは約5.7%。残りの大部分は、中国など海外からの輸入です。</p>
+          <a class="yomu" href="ima/">読む</a>
+        </div>
       </div>
       <div class="peji">
-        <h2>道具と言葉</h2>
-        <p>カマ、カンナ、ヘラ、タカッポ。初辺、盛辺、目立て、殺し掻き。漆掻きの道具と言葉を集めました。</p>
-        <a class="yomu" href="dougu/">読む</a>
+        <span class="no">六</span>
+        <div>
+          <h2>道具と言葉</h2>
+          <p>カマ、カンナ、ヘラ、タカッポ。初辺、盛辺、目立て、殺し掻き。漆掻きの道具と言葉を集めました。</p>
+          <a class="yomu" href="dougu/">読む</a>
+        </div>
       </div>
     </div>
     <div class="miki" data-kisetsu="fuyu"></div>
@@ -131,20 +170,37 @@ h1 { font-family: var(--mincho-b); font-weight: 800; font-size: 32px; line-heigh
     <div class="k-body">
       <p class="koyomi">伐った木の根から出た芽は、15年ほどで、また漆を採れる木に育ちます。</p>
       <div class="peji">
-        <h2>本物にふれる</h2>
-        <p>漆器に触れたり、塗りを体験したりできる場所を案内します。</p>
-        <a class="yomu" href="fureru/">読む</a>
+        <span class="no">七</span>
+        <div>
+          <h2>本物にふれる</h2>
+          <p>漆器に触れたり、塗りを体験したりできる場所を案内します。</p>
+          <a class="yomu" href="fureru/">読む</a>
+        </div>
       </div>
       <div class="peji">
-        <h2>このサイトについて</h2>
-        <p>このサイトの成り立ちと、使った資料のことです。</p>
-        <a class="yomu" href="about/">読む</a>
+        <span class="no">八</span>
+        <div>
+          <h2>このサイトについて</h2>
+          <p>このサイトの成り立ちと、使った資料のことです。</p>
+          <a class="yomu" href="about/">読む</a>
+        </div>
       </div>
-      <p class="owari">このサイトは、自社の企画として作っています。</p>
     </div>
     <div class="miki" data-kisetsu="mebuki"></div>
   </section>
+
+  <section class="iriguchi-obi kuro" aria-label="体験への入口">
+    <p class="fuda">体験</p>
+    <p class="midashi">漆をとってみる</p>
+    <p>6月から10月まで、職人の一年を指で体験できます。</p>
+    <a class="btn-shu large" href="taiken/">体験をはじめる</a>
+  </section>
 </main>
+
+<footer class="ashimoto"><div class="ashimoto-in">
+  <ul><li><a href="./">トップ</a></li><li><a href="taiken/">漆をとってみる</a></li><li><a href="nani/">漆ってなに？</a></li><li><a href="utsuwa/">一滴が器になるまで</a></li><li><a href="rekishi/">9000年の漆</a></li><li><a href="sanchi/">産地をたずねる</a></li><li><a href="ima/">いまの国産漆</a></li><li><a href="dougu/">道具と言葉</a></li><li><a href="fureru/">本物にふれる</a></li><li><a href="about/">このサイトについて</a></li></ul>
+  <p class="owari">このサイトは、自社の企画として作っています。</p>
+</div></footer>
 <script src="js/miki.js"></script>
 </body>
 </html>
