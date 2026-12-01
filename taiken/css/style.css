@@ -181,3 +181,10 @@ body[data-season="seika"] .m-season { color: inherit; }
 .app .top .mode button[aria-pressed="true"] { background: #F3EFE6; color: #14110F; }
 .app .top .textbtn { text-decoration-color: #C9A84C; }
 .app .top .health-track { background: rgba(243, 239, 230, 0.25); }
+
+/* 結果画面の「関連する読み物」（DESIGN.md 8-7 の4） */
+.s-links { margin-top: 20px; border-top: 1px solid var(--line); }
+.s-links-head { font-family: var(--mincho-b); font-weight: 600; font-size: 14px; letter-spacing: 0.12em; margin: 12px 0 4px; }
+.s-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+.s-link-lead { font-family: var(--ui); font-size: 13px; opacity: 0.8; }
+.s-link-label { font-family: var(--mincho-b); font-weight: 600; font-size: 15px; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px; }

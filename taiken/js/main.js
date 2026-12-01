@@ -206,6 +206,13 @@ function showKekka() {
       '本物は、6月から10月まで約20回掻いて、1本の木から1年で約180〜200g（牛乳瓶1本分ほど）です。',
       'いま日本で使われる漆のうち、国産は約5.7%です（2024年）。',
     ].filter(Boolean),
+    // 結果の内容に合う読み物へのリンク（体験からサイトへ戻る道。2026-12-01 ユーザー指示）
+    links: [
+      { lead: '採れた漆は、このあと', label: '一滴が器になるまで', href: '../utsuwa/' },
+      { lead: '国産は約5.7%', label: 'いまの国産漆', href: '../ima/' },
+      { lead: 'カマ・カンナ・ヘラ', label: '道具と言葉', href: '../dougu/' },
+      { lead: '本物の漆にふれるなら', label: '本物にふれる', href: '../fureru/' },
+    ],
     primary: { label: '漆について読む', fn: () => { location.href = '../'; } },
     secondary: { label: 'もう一度、はじめから', fn: () => { clearSave(); location.reload(); } },
   };
@@ -334,6 +341,14 @@ function updateUi(st) {
   if (fresh && sheet.num != null) countFrom = { t: performance.now(), to: sheet.num };
   if (sheet.num == null) countFrom = null;
   $('sLines').replaceChildren(...sheet.lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  // 関連する読み物（文字はすべて textContent で入れる）
+  const links = sheet.links || [];
+  $('sLinks').hidden = !links.length;
+  $('sLinks').replaceChildren(...(links.length ? [Object.assign(document.createElement('p'), { className: 's-links-head', textContent: '関連する読み物' })] : []),
+    ...links.map((l) => { const a = document.createElement('a'); a.className = 's-link'; a.href = l.href;
+      const s1 = document.createElement('span'); s1.className = 's-link-lead'; s1.textContent = l.lead;
+      const s2 = document.createElement('span'); s2.className = 's-link-label'; s2.textContent = l.label;
+      a.append(s1, s2); return a; }));
   $('sPrimary').textContent = sheet.primary.label;
   $('sSecondary').hidden = !sheet.secondary;
   $('sSecondary').textContent = sheet.secondary ? sheet.secondary.label : '';
