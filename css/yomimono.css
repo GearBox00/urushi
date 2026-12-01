@@ -65,3 +65,44 @@ ol.steps b { font-family: var(--mincho); font-weight: 600; }
   .atama h1 { font-size: 42px; }
   dl > div { grid-template-columns: 9em minmax(0, 1fr); gap: 16px; }
 }
+
+/* ===== 読み物の図（DESIGN.md 8-6）。絵ではなく文字と色の帯で組み、スマホでも文字を小さくしない ===== */
+.zu { margin: 32px 0 24px; padding: 0; }
+.zu-title { font-family: var(--mincho); font-weight: 600; font-size: 15px; letter-spacing: 0.12em; margin: 0 0 14px; }
+.zu figcaption { font-size: 13px; color: var(--hi); line-height: 1.7; margin-top: 12px; }
+
+/* 1. 塗りの層の断面 */
+.sou { list-style: none; margin: 0; padding: 0; }
+.sou li { display: grid; grid-template-columns: minmax(104px, 44%) minmax(0, 1fr); column-gap: 16px; align-items: center; }
+.sou .band { display: block; }
+.sou .name { font-size: 14px; line-height: 1.5; padding: 4px 0; }
+.sou .name b { font-family: var(--mincho); font-weight: 600; margin-right: 6px; }
+.sou .kasho .band { height: 6px; background: var(--kin); }
+.sou .uwa .band { height: 24px; background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%), var(--shikkoku); }
+.sou .naka .band { height: 18px; background: #3A2A24; }
+.sou .shitaji .band { height: 34px; background: #6B5E50; }
+.sou .nuno .band { height: 6px; background: #D9CDB2; }
+.sou .kiji .band { height: 56px; background: #B98A5A; }
+
+/* 2. 年表 */
+.nenpyo { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 1px solid var(--line); }
+.nenpyo li { position: relative; padding: 0 0 18px; }
+.nenpyo li:last-child { padding-bottom: 0; }
+.nenpyo li::before { content: ''; position: absolute; left: -27px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--shu); }
+.nenpyo .toshi { display: block; font-family: var(--mincho); font-weight: 600; font-size: 15px; color: var(--shu); letter-spacing: 0.04em; }
+.nenpyo .koto { font-size: 15px; }
+
+/* 3. 100マス */
+.masu { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; max-width: 260px; }
+.masu span { aspect-ratio: 1; background: var(--line); }
+.masu span.kuni { background: var(--shu); }
+.masu-hanrei { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; margin-top: 12px; }
+.masu-hanrei i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; background: var(--line); }
+.masu-hanrei i.kuni { background: var(--shu); }
+
+/* 4. 一年の暦（6月〜11月を、上・中・下旬の18に分ける） */
+.reki { display: grid; grid-template-columns: 5.2em repeat(18, minmax(0, 1fr)); row-gap: 8px; align-items: center; font-size: 14px; }
+.reki .tsuki { font-size: 12px; color: var(--hi); border-left: 1px solid var(--line); padding-left: 4px; line-height: 1.4; }
+.reki .saku { font-family: var(--mincho); font-weight: 600; line-height: 1.4; }
+.reki .bou { height: 14px; background: var(--hi); border-radius: 1px; }
+.reki .bou.toru { background: var(--shu); }

@@ -8,9 +8,10 @@
   --shu: #B5442C;    /* 朱：注意だけ */
   --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi);
   --line: rgba(110, 99, 88, 0.4);
-  --mincho: 'Shippori Mincho', serif;
+  /* 書体は情報サイトと同じ2つ（DESIGN.md 8-7。読み込みを使い回すため） */
+  --mincho: 'Shippori Mincho B1', serif;
   --mincho-b: 'Shippori Mincho B1', serif;
-  --ui: 'BIZ UDPGothic', sans-serif;
+  --ui: 'Zen Kaku Gothic New', sans-serif;
 }
 body[data-season="shoka"]  { --bg: #E9EEDC; --main: #7FA05A; --ink: var(--sumi); }
 body[data-season="seika"]  { --bg: #22301E; --main: #4F6E3A; --ink: var(--nama); --line: rgba(241, 235, 221, 0.3); }
@@ -82,7 +83,7 @@ body[data-season="mebuki"] .fb[data-level="good"] { color: #4F6E3A; }
 body[data-season="fuyu"] .fb[data-level="good"] { color: var(--sumi); }
 body[data-season="seika"] .fb[data-level="good"] { color: var(--nama); }
 .textbtn {
-  background: none; border: 0; padding: 8px 0; min-height: 40px;
+  background: none; border: 0; padding: 8px 0; min-height: 40px; color: inherit; /* リンク（a）でもブラウザの標準の青にしない */
   font-family: var(--ui); font-size: 14px; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px;
 }
 #action { font-weight: 700; }
@@ -171,3 +172,12 @@ body[data-season="seika"] .menu-note { color: inherit; }
 .m-season { font-family: var(--ui); font-size: 13px; color: var(--hi); }
 body[data-season="seika"] .m-season { color: inherit; }
 .m-name { font-family: var(--mincho-b); font-weight: 600; font-size: 17px; }
+
+/* 上の帯は、情報サイトと同じ漆黒の地に生成りの文字、季節の名と数字は金（DESIGN.md 8-7）。木の場面の季節の色はそのまま */
+.app .top { background: #14110F; color: #F3EFE6; border-bottom: 0; --line: rgba(201, 168, 76, 0.35); }
+.app .top .season { color: #C9A84C; }
+.app .top .num { color: #C9A84C; }
+.app .top .mode { border-color: rgba(243, 239, 230, 0.35); }
+.app .top .mode button[aria-pressed="true"] { background: #F3EFE6; color: #14110F; }
+.app .top .textbtn { text-decoration-color: #C9A84C; }
+.app .top .health-track { background: rgba(243, 239, 230, 0.25); }
