@@ -157,7 +157,9 @@ export function createKaki(opts = {}) {
     c.getContext('2d').drawImage(scars, 0, 0); s._roundStart = c; // やり直し用に、回の頭の傷を控える
     const lead = s.rain ? '雨の中で掻きます。' : '';
     if (r.kind === 'medate') s.message = lead + 'これから掻く場所に、目印の短い傷を付けます。カマで、色の付いた枠のまわりの樹皮を削ってから、カンナに持ち替えて枠の中を彫ります。ゆっくり削るほど深く削れ、深く削った所ほど彫りやすくなります。';
-    else s.message = lead + `前の溝より1cmほど長く彫ります（枠の長さ ${s.target.toFixed(1)}cm）。カマで樹皮を削り、カンナに持ち替えて、色の付いた枠の中を彫ります。カンナは、カマで削った所だけ彫れます。`;
+    else s.message = lead + guide('horu',
+      `前の溝より1cmほど長く彫ります（枠の長さ ${s.target.toFixed(1)}cm）。カマで樹皮を削り、カンナに持ち替えて、色の付いた枠の中を彫ります。カンナは、カマで削った所だけ彫れます。`,
+      `カマで削って、枠の中を彫ります（${s.target.toFixed(1)}cm）。`);
   }
 
   function state() {
@@ -184,6 +186,9 @@ export function createKaki(opts = {}) {
   }
 
   function info(text, level = 'info') { s.feedback = text; s.feedbackLevel = level; }
+  // 案内は、その場面に初めて来たときだけ詳しく、2回目からは「いま何をするか」の一行にする（2026-12-05 桜井スキルの見直し #227・#248）
+  const taught = new Set();
+  const guide = (key, full, short) => { if (taught.has(key)) return short; taught.add(key); return full; };
 
   // ---- 指の操作（p = {u, v}。幹の外なら null）。使った操作なら true を返す ----
   function pointer(type, p) {
@@ -334,16 +339,17 @@ export function createKaki(opts = {}) {
     }
     sctx.restore();
 
-    const lenText = len < s.target * 0.7 ? '溝が少し短めです。' : '';
-    const kezuriText = avgScrape < 0.55 ? '削りが浅く、樹皮が残っていてカンナが引っかかりました。' : avgScrape >= 0.85 ? '深く削ってあったので、カンナがすっと入りました。' : '';
-    if (dep === 'shallow') info(lenText + kezuriText + '浅い溝です。木は弱りませんが、漆はあまり出ません。', 'warn');
-    else if (dep === 'deep') info(lenText + kezuriText + '深い溝です。今回は多く出ますが、木が弱ります。', 'danger');
-    else info(lenText + kezuriText + 'ちょうどよい深さです。', lenText ? 'warn' : 'good');
+    // 手応えの文は短い一言に（#227）
+    const lenText = len < s.target * 0.7 ? '溝が短め。' : '';
+    const kezuriText = avgScrape < 0.55 ? '削りが浅く、カンナが引っかかった。' : avgScrape >= 0.85 ? 'カンナがすっと入った。' : '';
+    if (dep === 'shallow') info(lenText + kezuriText + '浅い溝。漆は少なめ。', 'warn');
+    else if (dep === 'deep') info(lenText + kezuriText + '深い溝。多く出るが、木が弱る。', 'danger');
+    else info(lenText + kezuriText + 'ちょうどよい深さ。', lenText ? 'warn' : 'good');
     if (s.rain) { s.feedback += '雨の中で掻いたため、木が弱りました。'; s.feedbackLevel = 'danger'; }
 
     if (r.mesashi) {
       setPhase('mesashi');
-      s.message = 'メサシ（カンナの尖った刃）で、溝の中に小さな切り込みを入れます。溝を指で軽く押すと、そこに切り込みが入ります。3〜4か所が目安です。';
+      s.message = guide('mesashi', 'メサシ（カンナの尖った刃）で、溝の中に小さな切り込みを入れます。溝を指で軽く押すと、そこに切り込みが入ります。3〜4か所が目安です。', '溝を押して、切り込みを3〜4か所入れます。');
     } else startNijimu();
   }
 
@@ -372,13 +378,9 @@ export function createKaki(opts = {}) {
     spawnDrops();
     setPhase('nijimu');
     const k = kindOf(R());
-    const carry = 'すくった漆はヘラに載ります。左下のタカッポ（漆をためる筒）まで運ぶと、たまります。';
-    s.message = {
-      shoka: '乳白色の漆がにじんできます。初夏の漆は乾きが早く、すぐに固まりはじめます。満ちたら、すぐにヘラですくいます。',
-      seika: '盛夏は漆がたくさん出ます。満ちた雫は下へ流れ落ちていくので、こぼれる前にヘラですくいます。',
-      aki: '秋の漆は、にじむのがゆっくりで量も減ります。焦らず、満ちるのを待ってからすくいます。',
-      urame: '裏目掻きの漆は、ゆっくりにじみます。満ちるのを待ってからすくいます。',
-    }[k] + carry;
+    // 季節ごとの「いまどうすくうか」は一行で。詳しい季節の説明は回の結果の画面に出す
+    const now = { shoka: '乾きが早いので、満ちたらすぐすくいます。', seika: '量が多いので、こぼれる前にすくいます。', aki: 'にじむのが遅いので、満ちるのを待ってすくいます。', urame: 'ゆっくりにじむので、満ちるのを待ってすくいます。' }[k];
+    s.message = guide('sukuu', '乳白色の漆がにじんできます。' + now + 'すくった漆はヘラに載ります。左下のタカッポ（漆をためる筒）まで運ぶと、たまります。', now + 'タカッポへ運びます。');
   }
 
   // ---- にじむ：彫った区間に沿って雫を出す ----
@@ -562,6 +564,16 @@ export function createKaki(opts = {}) {
 
   function draw() {
     pctx.clearRect(0, 0, PATCH.w, PATCH.h);
+    {
+      // その日に掻く所のまわりを、ほのかに明るくする（触る所を一目で分かるように。2026-12-05 桜井スキルの見直し #030）
+      const f = frame(), fx = (pxX(f.x0) + pxX(f.x1)) / 2, fy = (pxY(f.v0) + pxY(f.v1)) / 2;
+      const rx = Math.max(60, (pxX(f.x1) - pxX(f.x0)) * 0.75), ry = rx * 0.45;
+      pctx.save(); pctx.translate(fx, fy); pctx.scale(1, ry / rx);
+      const g = pctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      g.addColorStop(0, 'rgba(241,235,221,0.3)'); g.addColorStop(0.6, 'rgba(241,235,221,0.14)'); g.addColorStop(1, 'rgba(241,235,221,0)');
+      pctx.fillStyle = g; pctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+      pctx.restore();
+    }
     pctx.drawImage(scars, 0, 0);
     if (s.phase === 'work') {
       // 削れる範囲（点線）

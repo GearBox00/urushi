@@ -65,13 +65,24 @@ export function createView2D(canvas, img) {
   // ---------- 幹（漆掻き） ----------
   function drawTrunk(w) {
     vCenter += (w.focusV - vCenter) * 0.08;
-    const R = Math.min(W * 0.39, H * 0.3, 190), cx = W / 2, cy = H * 0.5, ppc = R / (DIAMETER_CM / 2);
+    // 幹は画面いっぱいまで大きく映し、溝と枠を大きく見せる（#145 大事なものを大きく。2026-12-05 0.39/0.3/190 から拡大）
+    const R = Math.min(W * 0.55, H * 0.48, 260), cx = W / 2, cy = H * 0.5, ppc = R / (DIAMETER_CM / 2);
     Object.assign(geo, { R, cx, cy, ppc });
     const k = R / IMG_TRUNK.halfW;
     ctx.drawImage(img, cx - IMG_TRUNK.cx * k, (H - img.height * k) / 2, img.width * k, img.height * k);
     if (SEASON_TINT[season]) {
       ctx.fillStyle = SEASON_TINT[season];
       ctx.fillRect(0, 0, cx - R, H); ctx.fillRect(cx + R, 0, W - cx - R, H);
+    }
+    {
+      // 作業中は幹に淡い膜をかけて、傷と似た形の皮目を目立たなくする。掻く所のまわりだけ膜を抜く（#030 判定のある物を強調）
+      const fy = cy - (w.focusV - vCenter) * ppc, rx = R * 0.95, ry = R * 0.5;
+      ctx.save(); ctx.beginPath(); ctx.rect(cx - R, 0, 2 * R, H); ctx.clip();
+      ctx.translate(cx, fy); ctx.scale(1, ry / rx);
+      const g = ctx.createRadialGradient(0, 0, rx * 0.55, 0, 0, rx * 1.15);
+      g.addColorStop(0, 'rgba(164,155,140,0)'); g.addColorStop(1, 'rgba(164,155,140,0.62)');
+      ctx.fillStyle = g; ctx.fillRect(-R * 1.2, -H * 4, R * 2.4, H * 8);
+      ctx.restore();
     }
     const top = cy - (PATCH.vTop - vCenter) * ppc, h = (PATCH.vTop - PATCH.vBottom) * ppc, N = 96;
     for (let i = 0; i < N; i++) {

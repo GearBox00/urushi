@@ -65,7 +65,9 @@ export function createView3D(container, barkImg) {
   // ================= 幹（漆掻き） =================
   function makeTrunk(world) {
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(R_M, R_M, 3, 96, 1, true), barkMat);
+    // 漆掻きの幹だけ、皮目の濃淡を弱めた材質にする（傷と似た皮目が触る所と紛れないように。#030）。ほかの場面の木は barkMat のまま
+    const workMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.95, color: 0xb4aea4, emissive: 0x3a352e });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(R_M, R_M, 3, 96, 1, true), workMat);
     trunk.position.y = 1.5; g.add(trunk);
     const patchTex = new THREE.CanvasTexture(world.patch);
     patchTex.colorSpace = THREE.SRGBColorSpace; patchTex.anisotropy = 4;
@@ -86,7 +88,8 @@ export function createView3D(container, barkImg) {
       update(w) {
         st.focusY += (w.focusV / 100 - st.focusY) * 0.08;
         camera.fov = 32; camera.updateProjectionMatrix();
-        camera.position.set(Math.sin(st.yaw) * 0.36, st.focusY + 0.02, Math.cos(st.yaw) * 0.36);
+        // 幹に寄せて、溝と枠を大きく見せる（#145。2026-12-05 0.36 から寄せた）
+        camera.position.set(Math.sin(st.yaw) * 0.29, st.focusY + 0.02, Math.cos(st.yaw) * 0.29);
         camera.lookAt(0, st.focusY, 0);
         patchTex.needsUpdate = true;
       },

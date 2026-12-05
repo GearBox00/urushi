@@ -188,3 +188,11 @@ body[data-season="seika"] .m-season { color: inherit; }
 .s-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
 .s-link-lead { font-family: var(--ui); font-size: 13px; opacity: 0.8; }
 .s-link-label { font-family: var(--mincho-b); font-weight: 600; font-size: 15px; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px; }
+
+/* 一年の進み（8つの点）と、一人前まであと何g（DESIGN.md 8-7 の5） */
+.toshi { grid-column: 2 / -1; display: flex; align-items: center; gap: 12px; font-family: var(--ui); font-size: 12px; line-height: 1.6; white-space: nowrap; margin-top: -4px; } /* 季節の名の右から帯の幅いっぱいの1行 */
+.toshi-dots { display: inline-flex; gap: 4px; }
+.toshi-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(243, 239, 230, 0.55); }
+.toshi-dots i.done { background: #F1EBDD; border-color: #F1EBDD; }
+.toshi-dots i.now { background: #C9A84C; border-color: #C9A84C; }
+.toshi-ato { font-variant-numeric: tabular-nums; }

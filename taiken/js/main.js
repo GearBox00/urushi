@@ -132,6 +132,10 @@ function kakiNext(opt = {}) {
 }
 
 // 漆掻きの1回が終わったときの結果（評価・職人の一言・量・木の元気）
+// 回の結果の画面で、毎回同じ説明（季節の性質・四日山）は最初の1回だけ出す（2026-12-05 桜井スキルの見直し #248・#209）
+const shownOnce = new Set();
+const once = (text) => { if (!text || shownOnce.has(text)) return ''; shownOnce.add(text); return text; };
+
 function kakiResultSheet(st) {
   const r = st.result, round = st.round;
   const redo = { label: 'この回をやり直す', fn: () => { mainSheet = null; kaki.redoRound(); } };
@@ -163,7 +167,7 @@ function kakiResultSheet(st) {
   return {
     rank: j.rank, word: j.word,
     head: round === 7 ? '裏目掻きで採れた漆' : 'この回で採れた漆', num: r.grams,
-    lines: [`ここまでの合計 ${r.total.toFixed(1)} g`, healthText, r.note, r.quality, nextText].filter(Boolean),
+    lines: [`ここまでの合計 ${r.total.toFixed(1)} g`, healthText, r.note, once(r.quality), round === 6 || round === 7 || practice ? nextText : once(nextText)].filter(Boolean),
     primary: next, secondary: redo,
   };
 }
@@ -310,7 +314,7 @@ function updateUi(st) {
   const health = inKaki ? st.health : null;
   updateTaka(st);
   scene0State = st;
-  const key = JSON.stringify([st.season, st.title, st.message, st.feedback, st.feedbackLevel, st.tools, st.tool, st.needTool, st.action && st.action.label, gramsNow.toFixed(1), health, sheet && sheet.head, sheet && sheet.lines, mode, oto.on, chapter, !!practice]);
+  const key = JSON.stringify([st.season, st.title, st.message, st.feedback, st.feedbackLevel, st.tools, st.tool, st.needTool, st.action && st.action.label, gramsNow.toFixed(1), health, st.round, !!st.result, sheet && sheet.head, sheet && sheet.lines, mode, oto.on, chapter, !!practice]);
   if (key === lastUi) return;
   lastUi = key;
   document.body.dataset.season = st.season;
@@ -318,6 +322,17 @@ function updateUi(st) {
   $('season').classList.toggle('long', st.seasonName.length > 2);
   $('round').textContent = chapter === 0 && !practice ? '漆をとってみる' : st.title + (practice ? '（練習）' : '');
   $('grams').textContent = gramsNow.toFixed(1);
+  // 一年の進みと、一人前（最後の称号の基準：目安の85%）まであと何g（通しの漆掻きの章だけ。2026-12-05 桜井スキルの見直し #023 目の前のご褒美）
+  const showToshi = inKaki && !practice;
+  $('toshi').hidden = !showToshi;
+  if (showToshi) {
+    const dots = $('toshiDots');
+    if (dots.childElementCount !== ROUNDS.length) dots.replaceChildren(...ROUNDS.map(() => document.createElement('i')));
+    [...dots.children].forEach((d, i) => { d.className = i < st.round || (i === st.round && st.result) ? 'done' : i === st.round ? 'now' : ''; });
+    dots.setAttribute('aria-label', `一年${ROUNDS.length}回のうち${st.round + 1}回目`);
+    const ato = IDEAL_FULL * 0.85 - gramsNow;
+    $('toshiAto').textContent = ato > 0 ? `一人前まで あと${ato.toFixed(1)} g` : '一人前の量に届きました';
+  }
   // 木の元気（漆掻きの章だけ）
   $('health').hidden = health == null;
   if (health != null) { $('healthBar').style.width = `${health}%`; $('health').classList.toggle('low', health < 30); }
