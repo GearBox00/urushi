@@ -378,6 +378,25 @@ export function createView2D(canvas, img) {
     Object.assign(geo, { ppc, gy });
     const X = (s) => W / 2 + s * ppc, Y = (h) => gy - h * ppc;
     const D = w.D, R = D / 2;
+    // 冬の林の遠景（細い幹を薄く並べる。遠くのものなので、切り株に寄っても大きさは変えない。2026-12-05 桜井スキルの見直し #010・#063）
+    {
+      let sd = 97; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const horizon = H * 0.72;
+      for (let layer = 0; layer < 2; layer++) {
+        const n = layer ? 9 : 14, a = layer ? 0.28 : 0.14, wMax = layer ? 9 : 5;
+        for (let i = 0; i < n; i++) {
+          const x = (i + 0.2 + rnd() * 0.6) / n * W, tw = 2 + rnd() * wMax;
+          ctx.globalAlpha = a; ctx.fillStyle = S.main;
+          ctx.fillRect(x - tw / 2, 0, tw, horizon + (layer ? 18 : 6));
+          ctx.strokeStyle = S.main; ctx.lineWidth = 1;
+          for (let k = 0; k < 3; k++) { const y = H * (0.08 + rnd() * 0.4), sgn = rnd() < 0.5 ? -1 : 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + sgn * (10 + rnd() * 22), y - 8 - rnd() * 14); ctx.stroke(); }
+        }
+      }
+      ctx.globalAlpha = 1;
+      const snow = ctx.createLinearGradient(0, horizon, 0, H);
+      snow.addColorStop(0, 'rgba(243,242,238,0)'); snow.addColorStop(1, 'rgba(243,242,238,0.9)');
+      ctx.fillStyle = snow; ctx.fillRect(0, horizon, W, H - horizon);
+    }
     // 地面
     ctx.fillStyle = C.season.fuyu.main; ctx.globalAlpha = 0.25; ctx.fillRect(0, gy, W, H - gy); ctx.globalAlpha = 1;
     ctx.strokeStyle = C.hi; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();

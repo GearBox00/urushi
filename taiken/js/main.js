@@ -1,5 +1,5 @@
 // 画面の枠：章の進行、途中からの再開、道具の持ち替え、案内の文、2D／3D の切り替え、音、結果
-import { createKaki, KIND_NAME, ROUNDS } from './kaki.js';
+import { createKaki, KIND_NAME, ROUNDS, PATCH } from './kaki.js';
 import { createErabu, createBassai, createMebuki } from './scenes.js';
 import { createView2D } from './view2d.js';
 import { createOto } from './oto.js';
@@ -115,7 +115,7 @@ async function startChapter(ch, saved) {
 function nextChapter() {
   if (practice) { practiceEnd(); return; }
   if (chapter === 1) startChapter(2, { tree: scene.chosen ? scene.chosen() : null });
-  else if (chapter === 6) { const st = kaki.state(); totals = { grams: st.grams, byKind: st.byKind, health: st.health, idealSum: st.idealSum, tree: st.tree }; startChapter(7); }
+  else if (chapter === 6) { const st = kaki.state(); totals = { grams: st.grams, byKind: st.byKind, health: st.health, idealSum: st.idealSum, tree: st.tree, scars: kaki.snapshot().scars }; startChapter(7); } // 傷の絵は、最後の結果画面で見せるために持ち越す
   else if (chapter === 7) startChapter(8);
   else if (chapter === 8) { mebukiResult = scene.result ? scene.result() : null; startChapter(9); }
 }
@@ -165,7 +165,7 @@ function kakiResultSheet(st) {
   const j = r.judge;
   const healthText = r.healthDrop >= 10 ? '木の元気が大きく減りました。弱った木からは、漆の出が悪くなります。' : '';
   return {
-    rank: j.rank, word: j.word,
+    rank: j.rank, care: j.care, word: j.word,
     head: round === 7 ? '裏目掻きで採れた漆' : 'この回で採れた漆', num: r.grams,
     lines: [`ここまでの合計 ${r.total.toFixed(1)} g`, healthText, r.note, once(r.quality), round === 6 || round === 7 || practice ? nextText : once(nextText)].filter(Boolean),
     primary: next, secondary: redo,
@@ -190,6 +190,26 @@ function treeLine(t) {
   const sun = { yoi: '日当たりのよい', futsu: 'ほどほどに日の当たる', kage: '日陰の' }[t.sun] || '';
   return `選んだ木は、太さ約${t.d}cm・${sun}木${t.bark === 'kizu' ? '（樹皮に古い傷）' : ''}でした。`;
 }
+let trunkImg = null;
+// 最後の結果画面の絵：幹の画像の上に、一年で付けた傷を重ねる（保存の中身は data:image/png だけを受け付ける）
+function kekkaFigure(scars, done) {
+  if (!trunkImg || typeof scars !== 'string' || !scars.startsWith('data:image/png;base64,')) return;
+  const im = new Image();
+  im.onload = () => {
+    const W = 640, sh = Math.round(W * PATCH.h / PATCH.w), H = Math.round(sh * 1.7);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const sx = 370, sw = 280, srcH = sw * H / W; // trunk2d.webp の幹の部分（view2d.js の IMG_TRUNK と同じ）
+    g.drawImage(trunkImg, sx, (trunkImg.height - srcH) / 2, sw, srcH, 0, 0, W, H);
+    g.fillStyle = 'rgba(164,155,140,0.35)'; g.fillRect(0, 0, W, H);
+    g.drawImage(im, 0, (H - sh) / 2, W, sh);
+    const sd = g.createLinearGradient(0, 0, W, 0);
+    sd.addColorStop(0, 'rgba(42,38,34,0.3)'); sd.addColorStop(0.15, 'rgba(42,38,34,0)'); sd.addColorStop(0.85, 'rgba(42,38,34,0)'); sd.addColorStop(1, 'rgba(42,38,34,0.34)');
+    g.fillStyle = sd; g.fillRect(0, 0, W, H);
+    done(c);
+  };
+  im.src = scars;
+}
+
 function showKekka() {
   // 背景には、2〜3年後の芽の育った切り株を見せる（操作はしない）
   const m = createMebuki(); m.sheetNext();
@@ -200,13 +220,18 @@ function showKekka() {
   const h = totals.health != null ? totals.health : 100;
   const healthLine = h >= 70 ? '木を弱らせすぎずに、一年を掻き通しました。' : h >= 40 ? '木はだいぶ弱りました。深い傷を減らすと、後の回でもっと採れます。' : '木はすっかり弱ってしまいました。欲張らずに掻くと、一年の合計はかえって増えます。';
   const sproutLine = mebukiResult ? (mebukiResult.perfect ? '芽は、一番元気なものを残せました。' : '芽は、もっと元気なものを残せました。') : '';
+  kekkaFigure(totals.scars, (c) => { if (mainSheet && mainSheet.final) { mainSheet.figure = c; lastUi = ''; } });
   mainSheet = {
     rank: title, final: true,
     head: 'この一年で採れた漆', num: totals.grams,
+    // 晴れ舞台にする（2026-12-05 桜井スキルの見直し #095・#198）：一年の傷の絵、季節ごとの棒、細かい説明は「くわしく」にたたむ
+    bars: ['shoka', 'seika', 'aki', 'urame'].map((k) => ({ label: KIND_NAME[k], value: b[k] || 0 })),
     lines: [
-      ['shoka', 'seika', 'aki', 'urame'].map((k) => `${KIND_NAME[k]} ${(b[k] || 0).toFixed(1)} g`).join('　'),
       `職人がこの体験と同じ回数を、木を弱らせずに掻いた目安は約${Math.round(IDEAL_FULL)}gです。その${Math.round(ratio * 100)}%を採りました。`,
-      treeLine(totals.tree), healthLine, sproutLine,
+      healthLine,
+    ].filter(Boolean),
+    more: [
+      treeLine(totals.tree), sproutLine,
       '本物は、6月から10月まで約20回掻いて、1本の木から1年で約180〜200g（牛乳瓶1本分ほど）です。',
       'いま日本で使われる漆のうち、国産は約5.7%です（2024年）。',
     ].filter(Boolean),
@@ -349,13 +374,37 @@ function updateUi(st) {
   const fresh = el._sheet !== sheet;
   el.hidden = false;
   el.classList.toggle('final', !!sheet.final);
-  $('sRank').hidden = !sheet.rank; $('sRank').textContent = sheet.rank || '';
+  $('sRank').hidden = !sheet.rank;
+  if (sheet.care) {
+    // 回の結果：「採れた量」と「木へのいたわり」を並べる（文字は textContent で入れる）
+    const row = (label, value, level) => { const d = document.createElement('span'); d.className = 's-rank-item'; if (level) d.dataset.level = level;
+      const l = document.createElement('small'); l.textContent = label; const v = document.createElement('b'); v.textContent = value; d.append(l, v); return d; };
+    $('sRank').replaceChildren(row('採れた量', sheet.rank), row('木へのいたわり', sheet.care.label, sheet.care.level));
+  } else $('sRank').textContent = sheet.rank || '';
   $('sWord').hidden = !sheet.word; $('sWord').textContent = sheet.word ? `「${sheet.word}」` : '';
   $('sHead').textContent = sheet.head;
   $('sNum').hidden = sheet.num == null;
   if (fresh && sheet.num != null) countFrom = { t: performance.now(), to: sheet.num };
   if (sheet.num == null) countFrom = null;
   $('sLines').replaceChildren(...sheet.lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  // 最後の結果画面だけの部品：傷の絵、季節ごとの棒、「くわしく」（文字はすべて textContent）
+  $('sFig').hidden = !sheet.figure;
+  if (sheet.figure && $('sFig').firstChild !== sheet.figure) {
+    const cap = document.createElement('figcaption'); cap.textContent = 'この一年で付けた傷';
+    sheet.figure.setAttribute('role', 'img'); sheet.figure.setAttribute('aria-label', 'この一年で幹に付けた傷の絵');
+    $('sFig').replaceChildren(sheet.figure, cap);
+  }
+  $('sBars').hidden = !sheet.bars;
+  if (sheet.bars) {
+    const max = Math.max(...sheet.bars.map((x) => x.value), 0.1);
+    $('sBars').replaceChildren(...sheet.bars.map((x) => { const r = document.createElement('div'); r.className = 's-bar';
+      const l = document.createElement('span'); l.className = 's-bar-label'; l.textContent = x.label;
+      const t = document.createElement('span'); t.className = 's-bar-track'; const f = document.createElement('i'); f.style.width = `${(x.value / max) * 100}%`; t.append(f);
+      const v = document.createElement('span'); v.className = 's-bar-value'; v.textContent = `${x.value.toFixed(1)} g`;
+      r.append(l, t, v); return r; }));
+  }
+  $('sMore').hidden = !(sheet.more && sheet.more.length);
+  if (sheet.more) $('sMoreLines').replaceChildren(...sheet.more.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
   // 関連する読み物（文字はすべて textContent で入れる）
   const links = sheet.links || [];
   $('sLinks').hidden = !links.length;
@@ -517,6 +566,7 @@ function loop(now) {
 
 (async () => {
   const trunk = await load('img/trunk2d.webp');
+  trunkImg = trunk;
   view2d = createView2D($('c2d'), trunk);
   await setMode('2d');
   scene = createKaki({ sfx, demo: true });

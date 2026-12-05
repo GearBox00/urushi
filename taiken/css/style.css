@@ -196,3 +196,26 @@ body[data-season="seika"] .m-season { color: inherit; }
 .toshi-dots i.done { background: #F1EBDD; border-color: #F1EBDD; }
 .toshi-dots i.now { background: #C9A84C; border-color: #C9A84C; }
 .toshi-ato { font-variant-numeric: tabular-nums; }
+
+/* 回の結果の評価を「採れた量」と「木へのいたわり」の2つで並べる（DESIGN.md 8-7 の8） */
+.s-rank:has(.s-rank-item) { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.s-rank-item { display: inline-flex; flex-direction: column; }
+.s-rank-item small { font-family: var(--ui); font-weight: 400; font-size: 12px; letter-spacing: 0.08em; opacity: 0.8; }
+.s-rank-item b { font-weight: 800; }
+.s-rank-item[data-level="danger"] b { color: var(--shu); }
+body[data-season="seika"] .s-rank-item[data-level="danger"] b { color: #E0806A; }
+.s-rank-item[data-level="good"] b { color: #4F6E3A; }
+body[data-season="seika"] .s-rank-item[data-level="good"] b { color: var(--nama); }
+
+/* 最後の結果画面（DESIGN.md 8-7 の9）：一年の傷の絵、季節ごとの棒、くわしく */
+.s-fig { margin: 12px 0 16px; }
+.s-fig canvas { display: block; width: 100%; height: auto; border-radius: 2px; }
+.s-fig figcaption { font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; opacity: 0.8; margin-top: 6px; }
+.s-bars { display: grid; gap: 6px; margin: 0 0 12px; }
+.s-bar { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; font-size: 14px; }
+.s-bar-label { font-family: var(--mincho-b); font-weight: 600; }
+.s-bar-track { height: 10px; background: var(--line); }
+.s-bar-track i { display: block; height: 100%; background: var(--ame); }
+.s-bar-value { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--ui); }
+.s-more { margin-top: 8px; }
+.s-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: var(--ui); font-size: 14px; text-decoration: underline; text-decoration-color: var(--ame); text-underline-offset: 4px; }

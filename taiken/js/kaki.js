@@ -472,8 +472,9 @@ export function createKaki(opts = {}) {
     else if (s.issues.has('short')) word = '溝が短い。傷は回ごとに1cmずつ長くして、片側を斜めにそろえる。';
     else if (ratio >= 0.9) word = 'いい掻きだ。その調子で回っていこう。';
     else word = '悪くない。もう少し満ちるのを待ってもいい。';
-    if (ratio >= 0.9 && (s.issues.has('deep') || s.issues.has('rain'))) rank = '上々';
-    return { rank, word, ratio, lost, late };
+    // 評価は「採れた量」と「木へのいたわり」の2つに分けて見せる（量で褒めて、木のことで叱る食い違いを無くす。2026-12-05 桜井スキルの見直し #095）
+    const care = s.issues.has('deep') || s.issues.has('rain') ? { label: '傷めた', level: 'danger' } : s.issues.has('spill') ? { label: 'やや傷めた', level: 'warn' } : { label: 'いたわった', level: 'good' };
+    return { rank, word, ratio, lost, late, care };
   }
 
   function finishRound(forced) {
