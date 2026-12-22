@@ -115,7 +115,7 @@ export function createView2D(canvas, img) {
     // 林の絵は、決まった細かさで一度だけ描いておき、歩くときはそれを写すだけにする。
     // 描いた絵はこの表示の中だけで持ち、当たり判定や場面のデータとは分けておく。
     if (!geo.walkArt || geo.walkArt.trees !== w.trees || geo.walkArt.season !== season) {
-      const pad = 2, size = (w.half + pad) * 2, scale = 64;
+      const pad = 6, size = (w.half + pad) * 2, scale = 64;
       const paper = document.createElement('canvas');
       paper.width = paper.height = Math.ceil(size * scale);
       const c = paper.getContext('2d'), origin = w.half + pad;
@@ -133,7 +133,7 @@ export function createView2D(canvas, img) {
       c.fillStyle=S.bg;c.fillRect(-origin,-origin,size,size);
       // ところどころ紙の地を残すように淡く色を置く（地図の四角い枠や方眼は描かない）
       for(let i=0;i<260;i++) {
-        const x=(rnd()*2-1)*w.half,z=(rnd()*2-1)*w.half;
+        const x=(rnd()*2-1)*(origin-1),z=(rnd()*2-1)*(origin-1);
         const sunlit=Math.hypot(x-w.sunny.x,z-w.sunny.z)<w.sunny.r;
         wash(x,z,0.6+rnd()*1.7,0.3+rnd()*0.8,sunlit?C.nama:S.main,sunlit?0.28:0.06);
       }
@@ -141,7 +141,7 @@ export function createView2D(canvas, img) {
       // 土・落ち葉・草を、小さな筆の跡としてまばらに描く
       c.lineWidth=0.012;
       for(let i=0;i<1500;i++) {
-        const x=(rnd()*2-1)*w.half,z=(rnd()*2-1)*w.half;
+        const x=(rnd()*2-1)*(origin-1),z=(rnd()*2-1)*(origin-1);
         c.strokeStyle=i%3?C.hi:C.season.seika.main;c.globalAlpha=0.10+rnd()*0.12;
         c.beginPath();c.moveTo(x,z);c.quadraticCurveTo(x+0.03,z-0.04,x+0.08+rnd()*0.08,z-0.03);c.stroke();
       }
@@ -159,6 +159,11 @@ export function createView2D(canvas, img) {
         // 枝を広げた、左右のそろわない樹冠。枝の先に、羽のような葉（奇数羽状複葉）が付く
         // 枝の数・向き・長さを木ごとに変え、どの木も同じ星形に見えないようにする（2026-11-29 ユーザー指示）
         const spread=0.5+rnd()*0.3+t.d*0.018, turn=rnd()*Math.PI*2, nb=4+Math.floor(rnd()*3);
+        // 幹は葉より下なので先に描く（DESIGN.md 9-7 の5）。見やすさのため、どの木にも同じ倍率で太く描く（掻ける木かどうかで変えない）
+        const r=Math.max(0.07,t.r*TRUNK_LOOK); // 幹は実際の太さの7倍（どの木にも同じ倍率。2026-11-26 ユーザー指示）
+        c.globalAlpha=0.8;c.strokeStyle=C.hi;c.lineWidth=0.025;
+        for(let b=0;b<3;b++){const a=turn+b*2.1;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*(r+0.09),Math.sin(a)*(r+0.09));c.stroke();}
+        c.globalAlpha=1;c.fillStyle=C.katsu;c.beginPath();c.ellipse(0,0,r,r*0.88,turn,0,Math.PI*2);c.fill();
         for(let b=0;b<nb;b++) {
           const angle=turn+(b+(rnd()-0.5)*0.8)*Math.PI*2/nb;
           c.save();c.rotate(angle);const reach=spread*(0.55+rnd()*0.6), bend=(rnd()-0.5)*0.3;
@@ -173,11 +178,6 @@ export function createView2D(canvas, img) {
           }
           leaflet(0,reach*0.79,0.29,0.09,0,S.main,0.76);c.restore();
         }
-        // 幹は見やすさのため、どの木にも同じ倍率で太く描く（掻ける木かどうかで変えない）
-        const r=Math.max(0.07,t.r*TRUNK_LOOK); // 幹は実際の太さの7倍（どの木にも同じ倍率。2026-11-26 ユーザー指示）
-        c.globalAlpha=0.8;c.strokeStyle=C.hi;c.lineWidth=0.025;
-        for(let b=0;b<3;b++){const a=turn+b*2.1;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*(r+0.09),Math.sin(a)*(r+0.09));c.stroke();}
-        c.globalAlpha=1;c.fillStyle=C.katsu;c.beginPath();c.ellipse(0,0,r,r*0.88,turn,0,Math.PI*2);c.fill();
         c.restore();
       }
       geo.walkArt={trees:w.trees,season,paper,origin,size};
@@ -324,7 +324,7 @@ export function createView2D(canvas, img) {
     topSetup(w);
     const G = w.G;
     ctx.fillStyle = 'rgba(107,74,43,0.32)';
-    ctx.fillRect(TX(w, G.x0), TZ(w, G.z0), G.size * G.n * geo.k, G.size * G.n * geo.k);
+    ctx.fillRect(0, 0, W, H); // 地面は画面いっぱいに（四角く切らない）
     const main = C.season.mebuki.main, cs = G.size * geo.k;
     ctx.strokeStyle = main; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
     for (let j = 0; j < G.n; j++) for (let i = 0; i < G.n; i++) {

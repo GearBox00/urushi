@@ -1,69 +1,51 @@
-/* 情報サイトの共通の値（DESIGN.md 8章：漆黒の器に額装し、生成りの紙で読む）。ここに無い値を足すときは、先に DESIGN.md を直す */
+/* 情報サイトの共通の値（DESIGN.md 9章：掻き終えた幹の、傷の並びをそのまま読む）。ここに無い値を足すときは、先に DESIGN.md を直す */
 :root {
-  --shikkoku: #14110F; --kinari: #F3EFE6; --sumi: #2A2622; --hi: #6B6257;
-  --kin: #C9A84C; --shu: #9A1F2B; --nama: #F1EBDD; --katsu: #6B4A2B;
-  --bg: #F3EFE6; --ink: var(--sumi);
-  --line: rgba(107, 98, 87, 0.35); --line-dark: rgba(201, 168, 76, 0.35);
-  --mincho: 'Shippori Mincho B1', serif;
-  --gothic: 'Zen Kaku Gothic New', sans-serif;
-  --gap: 72px;
+  --ji: #DEDCD6; --mizo: #2A2622; --juhi: #5C554B; --sen: #A9A398; --hada: #D3B98F;
+  --nama: #F1EBDD; --ame: #A8692E; --katsu: #6B4A2B;
+  --dai: 'Zen Antique Soft', serif; --hon: 'Zen Kaku Gothic New', sans-serif;
+  --step: 14px; /* 溝1段ごとの長さの差 */
 }
-/* 季節の地は、生成りの中で少しずらす程度（8-1） */
-body[data-season="shoka"]  { --bg: #F3EFE6; }
-body[data-season="seika"]  { --bg: #EEE8DA; }
-body[data-season="aki"]    { --bg: #F2EADB; }
-body[data-season="fuyu"]   { --bg: #F4F2ED; }
-body[data-season="mebuki"] { --bg: #F1F0E5; }
-
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--bg); color: var(--ink);
-  font-family: var(--gothic); font-size: 16px; line-height: 1.85; letter-spacing: 0.04em;
-  transition: background-color 1.2s ease;
-  -webkit-text-size-adjust: 100%;
-  -webkit-font-smoothing: antialiased;
+  background: var(--ji); color: var(--mizo);
+  font-family: var(--hon); font-size: 16px; line-height: 1.85;
+  -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
 }
-p { margin: 0 0 16px; text-wrap: pretty; } /* 最後の行に1文字だけ残らないように */
-h1, h2, h3, .koyomi, .lead { text-wrap: balance; } /* 見出しは行の長さをそろえて折り返す */
-a { color: inherit; text-decoration: underline; text-decoration-color: var(--shu); text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.big { font-family: var(--mincho); font-weight: 600; font-size: 24px; color: var(--shu); letter-spacing: 0.02em; }
-.note { font-size: 13px; color: var(--hi); line-height: 1.75; }
+h1, h2, h3 { font-family: var(--dai); font-weight: 400; line-height: 1.4; text-wrap: balance; }
+p { margin: 0 0 16px; text-wrap: pretty; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--mizo); outline-offset: 3px; }
+.note { font-size: 14px; color: var(--juhi); line-height: 1.75; }
 
-/* 上の帯（8-4 の1） */
-.obi { position: sticky; top: 0; z-index: 10; background: var(--shikkoku); color: var(--kinari); }
-.obi-in { max-width: 1120px; margin: 0 auto; height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.obi .logo { font-family: var(--mincho); font-weight: 600; font-size: 16px; letter-spacing: 0.12em; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-.btn-shu {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 18px;
-  background: var(--shu); color: var(--kinari); text-decoration: none; border-radius: 2px;
-  font-family: var(--mincho); font-weight: 600; font-size: 15px; letter-spacing: 0.1em; white-space: nowrap;
+/* 上の1行 */
+.kami { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; padding: 0 16px; font-size: 14px; }
+.kami a { display: inline-flex; align-items: center; min-height: 44px; }
+.kami .na { font-family: var(--dai); font-size: 16px; text-decoration: none; }
+
+/* 溝1本＝1ページ（9-1 の2・3）。削った肌に文字を置き、下に溝を彫る */
+.hen a, .hen .koko {
+  display: block; position: relative; text-decoration: none; color: var(--mizo);
+  margin-left: calc(var(--d) * var(--step)); padding: 8px 16px 14px 32px; min-height: 48px;
+  background: var(--hada); border-radius: 40px 4px 4px 40px / 50% 4px 4px 50%;
 }
-.btn-shu { transition: transform 0.12s ease-out, background-color 0.15s ease-out; }
-.btn-shu:hover { background: #7E1923; }
-.btn-shu:active { transform: scale(0.96); } /* 押したときにわずかに縮む（手応え） */
-.btn-shu.large { min-height: 56px; padding: 10px 32px; font-size: 18px; }
-
-/* 漆黒の面（塗り面の光をぼかしで表す。8-3 の5） */
-.kuro {
-  background: radial-gradient(ellipse 80% 70% at 72% 30%, #2A1213 0%, #1A1412 45%, var(--shikkoku) 75%);
-  color: var(--kinari);
+.hen a::after, .hen .koko::after { /* 彫った溝：上の縁は濃く、下の縁に光 */
+  content: ''; position: absolute; left: 22px; right: 8px; bottom: 5px; height: 6px;
+  background: var(--mizo); border-bottom: 1px solid #EAD9B8; border-radius: 6px 0 0 6px / 50% 0 0 50%;
 }
-.fuda { font-family: var(--gothic); font-weight: 400; font-size: 12px; letter-spacing: 0.25em; color: var(--kin); margin: 0 0 16px; }
+.hen .dai { display: block; font-family: var(--dai); font-size: 22px; line-height: 1.4; }
+.hen .ichi { display: block; font-size: 14px; line-height: 1.5; }
+.hen a { transition: transform 0.12s ease-out; transform-origin: 100% 50%; }
+.hen a:hover .dai { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.hen a:active { transform: scale(0.96); }
 
-/* 体験への入口の帯と足もと（8-4 の4・5） */
-.iriguchi-obi { text-align: center; padding: 72px 20px; }
-.iriguchi-obi .midashi { font-family: var(--mincho); font-weight: 600; font-size: 24px; letter-spacing: 0.12em; margin: 0 0 12px; }
-.iriguchi-obi p { color: rgba(243, 239, 230, 0.85); }
-.ashimoto { background: var(--shikkoku); color: rgba(243, 239, 230, 0.82); border-top: 1px solid var(--line-dark); }
-.ashimoto-in { max-width: 1120px; margin: 0 auto; padding: 48px 20px 40px; font-size: 13px; }
-.ashimoto ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
-.ashimoto li a { display: inline-flex; min-height: 40px; align-items: center; text-decoration: none; }
-.ashimoto li a:hover { color: var(--kin); }
-.ashimoto .owari { color: rgba(243, 239, 230, 0.7); margin: 0; }
+/* 足もと */
+.ashi { padding: 24px 16px; font-size: 14px; color: var(--juhi); display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; }
+.ashi a { display: inline-flex; align-items: center; min-height: 44px; }
+.ashi p { margin: 0; }
 
-@media (min-width: 720px) {
-  :root { --gap: 112px; }
-  .ashimoto ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 960px) {
+  :root { --step: 24px; }
+  .kami, .ashi { padding-left: 48px; padding-right: 48px; }
 }
-@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hen a { transition: none; } }

@@ -127,17 +127,20 @@ export function createKaki(opts = {}) {
     return n ? k / n : 0;
   };
 
+  // 彫った溝：両端は刃が抜けて細くなる。上の縁は濃く、下の縁に光（DESIGN.md 9-4 の2）
+  function carved(x0, x1, y, h, dark, inner) {
+    const e = Math.min(10, (x1 - x0) / 3), t = y - h / 2, b = y + h / 2;
+    const shape = () => { sctx.beginPath(); sctx.moveTo(x0, y); sctx.quadraticCurveTo(x0 + e * 0.4, t, x0 + e, t); sctx.lineTo(x1 - e, t); sctx.quadraticCurveTo(x1 - e * 0.4, t, x1, y); sctx.quadraticCurveTo(x1 - e * 0.4, b, x1 - e, b); sctx.lineTo(x0 + e, b); sctx.quadraticCurveTo(x0 + e * 0.4, b, x0, y); };
+    sctx.save();
+    sctx.fillStyle = inner; shape(); sctx.fill();
+    sctx.save(); shape(); sctx.clip(); sctx.fillStyle = dark; sctx.fillRect(x0, t, x1 - x0, h * 0.6); sctx.restore();
+    sctx.strokeStyle = '#EAD9B8'; sctx.lineWidth = 1.2; sctx.beginPath(); sctx.moveTo(x0 + e * 0.6, b + 0.6); sctx.lineTo(x1 - e * 0.6, b + 0.6); sctx.stroke();
+    sctx.restore();
+  }
+
   function drawOldScar(v, xs) {
     // xs：溝を彫った区間（[x0, x1] の並び）
-    sctx.save(); sctx.lineCap = 'round';
-    for (const [x0c, x1c] of xs) {
-      const x0 = pxX(x0c), x1 = pxX(x1c), y = pxY(v);
-      sctx.strokeStyle = COL.oldCrust; sctx.lineWidth = 9;
-      sctx.beginPath(); sctx.moveTo(x0, y + 2); sctx.lineTo(x1, y + 2); sctx.stroke();
-      sctx.strokeStyle = COL.oldScar; sctx.lineWidth = 4;
-      sctx.beginPath(); sctx.moveTo(x0, y); sctx.lineTo(x1, y); sctx.stroke();
-    }
-    sctx.restore();
+    for (const [x0c, x1c] of xs) carved(pxX(x0c), pxX(x1c), pxY(v), 8, COL.oldScar, COL.oldCrust);
   }
 
   function setPhase(ph) { s.phase = ph; if (PHASE_TOOL[ph]) s.tool = PHASE_TOOL[ph]; } // 手順が進んだら道具も持ち替える
@@ -281,7 +284,7 @@ export function createKaki(opts = {}) {
     if (any) {
       sfx('kanna-step');
       const y = pxY(s.grooveV);
-      sctx.save(); sctx.strokeStyle = COL.groove; sctx.lineWidth = 3.5; sctx.lineCap = 'round';
+      sctx.save(); sctx.strokeStyle = COL.groove; sctx.lineWidth = 3.5; sctx.lineCap = 'butt';
       for (const c of st.cells) { const cx = SCRAPE.x0 + (c + 0.5) * SCRAPE.cell; sctx.beginPath(); sctx.moveTo(pxX(cx - 0.13), y); sctx.lineTo(pxX(cx + 0.13), y); sctx.stroke(); }
       sctx.restore();
     }
@@ -331,13 +334,7 @@ export function createKaki(opts = {}) {
     if (avgScrape < 0.55) s.issues.add('kezuri');
     if (len < s.target * 0.7) s.issues.add('short');
     const y = pxY(s.grooveV);
-    sctx.save(); sctx.lineCap = 'round';
-    for (const [x0, x1] of segs) {
-      sctx.strokeStyle = COL.grooveLip; sctx.lineWidth = dep === 'shallow' ? 1.5 : 2.5;
-      sctx.beginPath(); sctx.moveTo(pxX(x0), y + 3); sctx.lineTo(pxX(x1), y + 3); sctx.stroke();
-      if (dep === 'deep') { sctx.strokeStyle = COL.groove; sctx.lineWidth = 5.5; sctx.beginPath(); sctx.moveTo(pxX(x0), y); sctx.lineTo(pxX(x1), y); sctx.stroke(); }
-    }
-    sctx.restore();
+    for (const [x0, x1] of segs) carved(pxX(x0), pxX(x1), y, dep === 'shallow' ? 5 : dep === 'deep' ? 10 : 7, COL.groove, COL.grooveLip);
 
     // 手応えの文は短い一言に（#227）
     const lenText = len < s.target * 0.7 ? '溝が短め。' : '';
@@ -539,7 +536,7 @@ export function createKaki(opts = {}) {
 
   // ---- 「はじめに」の見本：溝から雫がにじみ、ヘラですくってタカッポへ運べる（何度でも） ----
   function startDemo() {
-    drawOldScar(24, [[-1.5, 1.5]]);
+    drawOldScar(24, [[-0.75, 1.75]]); // 右端は次の溝とそろえる
     s.round = 1; startRound();
     s.groove = { segs: [[-1.75, 1.75]], v: 24.5, len: 3.5, depth: 'good', base: 3, flow: 1 };
     drawOldScar(24.5, s.groove.segs);

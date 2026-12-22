@@ -17,14 +17,19 @@ const RAIN_AFTER_ROUND = 2; // 6回のあいだに一度、雨の日を入れる
 const IDEAL_FULL = ROUNDS.reduce((a, r) => a + r.yield * (r.mesashi ? 1.18 : 1), 0);
 
 const TOOL_DEF = {
-  kama: { name: 'カマ', sub: '削る', svg: '<path d="M10 40 L26 20" /><path d="M26 20 C30 10 40 8 42 14 C36 13 31 16 29 22" />' },
-  kanna: { name: 'カンナ', sub: '彫る', svg: '<path d="M8 40 L28 18" /><path d="M28 18 C30 12 36 12 37 17 C34 15 31 16 30 19" /><path d="M28 18 L38 8" />' },
-  mesashi: { name: 'メサシ', sub: '切り込む', svg: '<path d="M8 40 L28 18" /><path d="M28 18 L40 8 L34 20 Z" />' },
-  hera: { name: 'ヘラ', sub: 'すくう', svg: '<path d="M10 40 L30 18" /><path d="M30 18 L40 10 L42 14 L33 21 Z" />' },
-  saw: { name: 'チェンソー', sub: '押さえて切る', svg: '<rect x="6" y="20" width="24" height="7" /><path d="M30 14 H42 V34 H30 Z" /><path d="M34 14 V10 H40" />' },
-  te: { name: '手', sub: '押して確かめる', svg: '<path d="M16 42 V22 a3 3 0 0 1 6 0 V30" /><path d="M22 28 V12 a3 3 0 0 1 6 0 V28" /><path d="M28 28 V16 a3 3 0 0 1 6 0 V30" /><path d="M34 30 V22 a3 3 0 0 1 6 0 V34 C40 40 34 44 26 44 H22 C18 44 16 42 16 42" />' },
-  tape: { name: 'テープ', sub: '目印を巻く', svg: '<ellipse cx="24" cy="18" rx="12" ry="5" /><path d="M12 18 V30 C12 33 18 35 24 35 C30 35 36 33 36 30 V18" /><path d="M36 26 L44 40" />' },
+  kama: { name: 'カマ', sub: '削る', svg: '<path d="M5 43 L23 25" stroke="currentColor" stroke-width="5.5" fill="none"/><path d="M20 25 C21 11 32 3 46 6 C37 9 31 17 30 28 L25 30 Z" fill="currentColor" stroke="none"/>' },
+  kanna: { name: 'カンナ', sub: '彫る', svg: '<path d="M5 43 L23 25" stroke="currentColor" stroke-width="5.5" fill="none"/><path d="M22 26 L28 20 C27 11 31 6 36 6 C42 6 43 13 38 15" stroke="currentColor" stroke-width="3.2" fill="none" /><path d="M25 20 L29 17 L46 27 L27 26 Z" fill="currentColor" stroke="none" opacity="0.3"/>' },
+  mesashi: { name: 'メサシ', sub: '切り込む', svg: '<path d="M5 43 L23 25" stroke="currentColor" stroke-width="5.5" fill="none"/><path d="M22 26 L28 20 C27 11 31 6 36 6 C42 6 43 13 38 15" stroke="currentColor" stroke-width="3.2" fill="none" opacity="0.3"/><path d="M25 20 L29 17 L46 27 L27 26 Z" fill="currentColor" stroke="none" />' },
+  hera: { name: 'ヘラ', sub: 'すくう', svg: '<path d="M5 43 L23 25" stroke="currentColor" stroke-width="5.5" fill="none"/><path d="M21 24 L36 9 L45 8 L46 12 L39 13 L26 29 Z" fill="currentColor" stroke="none"/>' },
+  saw: { name: 'チェンソー', sub: '押さえて切る', svg: '<path d="M4 18 H24 V32 H4 Z" fill="currentColor" stroke="none"/><path d="M8 18 V11 H20 V18" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 22 H43 L46 25 L43 28 H24 Z" fill="currentColor" stroke="none"/>' },
+  te: { name: '手', sub: '押して確かめる', svg: '<path d="M15 44 V32 L8 24 C6 21 10 18 13 21 L17 25 V10 C17 6 22 6 22 10 V6 C22 2 27 2 27 6 V9 C27 5 32 5 32 9 V13 C32 10 37 10 37 14 V32 C37 38 34 40 34 44 Z" fill="currentColor" stroke="none"/>' },
+  tape: { name: 'テープ', sub: '目印を巻く', svg: '<path fill-rule="evenodd" d="M22 8 A15 15 0 1 1 21.9 8 Z M22 17 A6 6 0 1 0 22.1 17 Z" fill="currentColor" stroke="none"/><path d="M22 34 H44 V38 H22 Z" fill="currentColor" stroke="none"/>' },
 };
+
+// マウスで使う画面では「指で」を「マウスで」に言い換える（DESIGN.md 9-7 の6）
+const MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const say = (t) => (MOUSE && t ? t.replace('幹の左側に指を当てたまま押さえると', '幹の左側をマウスで押し続けると').replaceAll('指で', 'マウスで') : t);
+$('introTry').textContent = say($('introTry').textContent);
 
 const oto = createOto();
 const sfx = (name, arg) => oto.play(name, arg);
@@ -361,7 +366,7 @@ function updateUi(st) {
   // 木の元気（漆掻きの章だけ）
   $('health').hidden = health == null;
   if (health != null) { $('healthBar').style.width = `${health}%`; $('health').classList.toggle('low', health < 30); }
-  $('msg').textContent = st.message;
+  $('msg').textContent = say(st.message);
   const fb = $('feedback');
   fb.textContent = st.feedback; fb.dataset.level = st.feedbackLevel || '';
   const act = $('action');
@@ -399,9 +404,9 @@ function updateUi(st) {
     const max = Math.max(...sheet.bars.map((x) => x.value), 0.1);
     $('sBars').replaceChildren(...sheet.bars.map((x) => { const r = document.createElement('div'); r.className = 's-bar';
       const l = document.createElement('span'); l.className = 's-bar-label'; l.textContent = x.label;
-      const t = document.createElement('span'); t.className = 's-bar-track'; const f = document.createElement('i'); f.style.width = `${(x.value / max) * 100}%`; t.append(f);
+      const t = document.createElement('span'); t.className = 's-bar-track'; const f = document.createElement('i'); f.style.height = `${(x.value / max) * 92}%`; t.append(f);
       const v = document.createElement('span'); v.className = 's-bar-value'; v.textContent = `${x.value.toFixed(1)} g`;
-      r.append(l, t, v); return r; }));
+      r.append(t, l, v); return r; }));
   }
   $('sMore').hidden = !(sheet.more && sheet.more.length);
   if (sheet.more) $('sMoreLines').replaceChildren(...sheet.more.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
@@ -440,7 +445,7 @@ function renderTools(st) {
       b.addEventListener('click', () => { scene.setTool(t); lastUi = ''; });
       return b;
     }));
-    nav.style.gridTemplateColumns = `repeat(${Math.max(1, (st.tools || []).length)}, 1fr)`;
+    nav.style.setProperty('--n', Math.max(1, (st.tools || []).length)); // 並べ方は CSS で決める（スマホは横、PCは縦）
   }
   nav.hidden = !st.tools || chapter === 0;
   for (const b of nav.querySelectorAll('.tool')) {
