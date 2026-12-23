@@ -502,25 +502,50 @@ stage.addEventListener('pointerup', end);
 stage.addEventListener('pointercancel', end);
 
 // ---------- 2D／3D の切り替え ----------
-async function setMode(m) {
-  mode = m;
-  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
-  $('c2d').hidden = m !== '2d';
-  $('v3d').hidden = m !== '3d';
-  if (m === '3d' && !view3d) {
-    $('loading').hidden = false;
+// 立体の部品と画像を読む。通信に失敗したら、少し待って2回までやり直す
+// ブラウザは import の失敗を覚えてしまい、やり直しても同じ失敗を返す。先に fetch で受け取れることを確かめてから import する
+const LOAD_WAIT = [800, 2500];
+const PARTS = ['./view3d.js', './view3d_mori.js', 'three'];
+async function getPart(name) { const r = await fetch(import.meta.resolve(name)); if (!r.ok) throw new Error(`${name} ${r.status}`); await r.arrayBuffer(); }
+async function load3D() {
+  for (let n = 0; ; n++) {
     try {
+      await Promise.all(PARTS.map(getPart));
       const { createView3D, IMAGES } = await import('./view3d.js');
-      const imgs = await Promise.all(IMAGES.map((n) => load(`img/3d/${n}.webp`)));
-      view3d = createView3D($('v3d'), Object.fromEntries(IMAGES.map((n, i) => [n, imgs[i]])));
+      const imgs = await Promise.all(IMAGES.map((k) => load(`img/3d/${k}.webp`)));
+      return { createView3D, imgs: Object.fromEntries(IMAGES.map((k, i) => [k, imgs[i]])) };
     } catch (e) {
+      if (n >= LOAD_WAIT.length) throw e;
+      if (want === '3d') $('loading').textContent = '読み込みをやり直しています';
+      await new Promise((ok) => setTimeout(ok, LOAD_WAIT[n]));
+    }
+  }
+}
+let want = '2d', loading3D = null; // want：最後に押された方。読み込み中に「絵」を押したら、絵のままにする
+function pressMode(m) { for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m)); }
+async function setMode(m) {
+  want = m; pressMode(m);
+  $('loading').hidden = true;
+  if (m === '3d' && !view3d) {
+    // 読み終わるまでは絵のまま遊べる。そろってから立体へ切り替える
+    $('loading').textContent = '立体を読み込んでいます'; $('loading').hidden = false;
+    try {
+      loading3D = loading3D || load3D();
+      const { createView3D, imgs } = await loading3D;
+      if (want !== '3d') return;
+      if (!view3d) { $('v3d').hidden = false; view3d = createView3D($('v3d'), imgs); }
+    } catch (e) {
+      loading3D = null; console.error(e);
+      if (want !== '3d') return;
+      want = '2d'; pressMode('2d'); $('v3d').hidden = true;
       $('loading').textContent = '立体の表示を読み込めませんでした。通信の状態を確かめて、もう一度お試しください。';
-      console.error(e); mode = '2d'; $('c2d').hidden = false; $('v3d').hidden = true;
-      for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === '2d'));
-      view = view2d; return;
+      return;
     }
     $('loading').hidden = true;
   }
+  mode = m;
+  $('c2d').hidden = m !== '2d';
+  $('v3d').hidden = m !== '3d';
   view = m === '3d' ? view3d : view2d;
   view.resize();
   lastUi = '';
