@@ -55,7 +55,7 @@ export function createErabu(o = {}) {
     s.yaw = Math.atan2(t.x - s.me.x, t.z - s.me.z) + Math.PI; // 木の方を向く（カメラは -z 方向が正面）
     sfx('press', !tooThin(t));
     const sunText = { yoi: '頭の上が開けていて、よく日が当たっています。', futsu: 'ほどほどに日が当たっています。', kage: 'まわりの木の陰で、あまり日が当たりません。' }[t.sun];
-    const barkText = t.bark === 'kizu' ? '樹皮に、古い傷が残っています。' : '樹皮はなめらかで、傷がありません。';
+    const barkText = t.bark === 'kizu' ? '樹皮に、古い傷が残っています。' : '樹皮に、掻いた傷がありません。';
     if (tooThin(t)) {
       s.sheet = {
         head: `巻き尺を当てると、太さ約${t.d}cm`,
