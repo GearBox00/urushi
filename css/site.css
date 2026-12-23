@@ -23,16 +23,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .kami a { display: inline-flex; align-items: center; min-height: 44px; }
 .kami .na { font-family: var(--dai); font-size: 16px; text-decoration: none; }
 
-/* 溝1本＝1ページ（9-1 の2・3）。削った肌に文字を置き、下に溝を彫る */
+/* 溝1本＝1ページ（9-1 の2・3、10-6）。カマの削り跡に文字を置き、下にカンナの溝を彫る。絵は tools/make_kezuri.py */
 .hen a, .hen .koko {
   display: block; position: relative; text-decoration: none; color: var(--mizo);
-  margin-left: calc(var(--d) * var(--step)); padding: 8px 16px 14px 32px; min-height: 48px;
-  background: var(--hada); border-radius: 40px 4px 4px 40px / 50% 4px 4px 50%;
+  margin-left: calc(var(--d) * var(--step) + var(--yure)); padding: 8px 16px 20px 32px; min-height: 48px;
+  background: var(--e) 0 0 / 100% 100% no-repeat;
 }
-.hen a::after, .hen .koko::after { /* 彫った溝：上の縁は濃く、下の縁に光 */
-  content: ''; position: absolute; left: 22px; right: 8px; bottom: 5px; height: 6px;
-  background: var(--mizo); border-bottom: 1px solid #EAD9B8; border-radius: 6px 0 0 6px / 50% 0 0 50%;
+.hen a::after, .hen .koko::after { /* 彫った溝 */
+  content: ''; position: absolute; left: 20px; right: 10px; bottom: 5px; height: 11px;
+  background: var(--m) 0 0 / 100% 100% no-repeat; transform: rotate(var(--kata));
 }
+.hen [style*="--d:0"] { --e: url(../img/kezuri0.webp); --m: url(../img/mizo0.webp); --yure: 0px; --kata: 0deg; }
+.hen [style*="--d:1"] { --e: url(../img/kezuri1.webp); --m: url(../img/mizo1.webp); --yure: -3px; --kata: -0.3deg; }
+.hen [style*="--d:2"] { --e: url(../img/kezuri2.webp); --m: url(../img/mizo2.webp); --yure: 4px; --kata: 0.25deg; }
+.hen [style*="--d:3"] { --e: url(../img/kezuri3.webp); --m: url(../img/mizo0.webp); --yure: 0px; --kata: -0.15deg; }
+.hen [style*="--d:4"] { --e: url(../img/kezuri4.webp); --m: url(../img/mizo1.webp); --yure: 5px; --kata: 0.4deg; }
+.hen [style*="--d:5"] { --e: url(../img/kezuri5.webp); --m: url(../img/mizo2.webp); --yure: -2px; --kata: -0.35deg; }
+.hen [style*="--d:6"] { --e: url(../img/kezuri6.webp); --m: url(../img/mizo0.webp); --yure: 3px; --kata: 0.2deg; }
+.hen [style*="--d:7"] { --e: url(../img/kezuri7.webp); --m: url(../img/mizo1.webp); --yure: -4px; --kata: -0.2deg; }
+.hen [style*="--d:8"] { --e: url(../img/kezuri8.webp); --m: url(../img/mizo2.webp); --yure: 0px; --kata: 0.15deg; }
 .hen .dai { display: block; font-family: var(--dai); font-size: 22px; line-height: 1.4; }
 .hen .ichi { display: block; font-size: 14px; line-height: 1.5; }
 .hen a { transition: transform 0.12s ease-out; transform-origin: 100% 50%; }

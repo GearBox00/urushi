@@ -24,16 +24,17 @@
 .hanashi { padding: 24px 16px 24px; }
 h1 { font-size: 32px; margin: 0 0 16px; }
 .hanashi p { margin: 0 0 8px; }
-.miki { margin-left: 24px; padding: 88px 16px 88px 16px; background: var(--juhi) url(img/miki.webp) 50% 0 / 100% auto repeat-y; }
+.miki { margin-left: 24px; padding: 88px 16px 88px 16px; background: url(img/miki.webp) 50% 0 / 100% auto repeat-y; }
+/* 幹の上下は、筆のかすれた端にする（四角く切らない） */
+.miki { -webkit-mask: url(img/kasure_ue.webp) 0 0 / 100% 72px no-repeat, url(img/kasure_shita.webp) 0 100% / 100% 72px no-repeat, linear-gradient(#000 0 0) 0 50% / 100% calc(100% - 142px) no-repeat; mask: url(img/kasure_ue.webp) 0 0 / 100% 72px no-repeat, url(img/kasure_shita.webp) 0 100% / 100% 72px no-repeat, linear-gradient(#000 0 0) 0 50% / 100% calc(100% - 142px) no-repeat; }
 .hen { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-/* 掻いたばかりの溝だけ、雫が出る。古い溝の雫は、もう採ったあと */
-.ima a { padding-bottom: 40px; }
+.hen li:nth-child(3n) { margin-top: -4px; } .hen li:nth-child(4n+2) { margin-top: 4px; }
+/* 掻いたばかりの溝だけ、漆がにじんでたまる。古い溝の漆は、もう採ったあと */
+.ima a { padding-bottom: 44px; }
 .ima a::after { bottom: 28px; }
-.shizuku { position: absolute; left: 34px; right: 16px; bottom: 6px; height: 26px; display: flex; justify-content: space-around; align-items: flex-start; }
-.shizuku i { width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--nama); transform-origin: 50% 0; animation: nijimu 9s ease-in-out infinite; }
-.shizuku i:nth-child(3n) { width: 13px; height: 19px; animation-delay: -3s; }
-.shizuku i:nth-child(3n+1) { animation-delay: -6s; }
-@keyframes nijimu { 0% { transform: scale(0.2); background: #F1EBDD; } 50% { transform: scale(1); background: #F1EBDD; } 85% { background: #A8692E; } 100% { transform: scale(1); background: #6B4A2B; } }
+.shizuku { position: absolute; left: 20px; right: 10px; bottom: 12px; height: 22px; }
+.shizuku i { position: absolute; top: 0; left: var(--x); width: var(--w); height: calc(var(--w) * 1.5); border-radius: 50% / 66% 66% 34% 34%; background: var(--nama); border: 1px solid var(--ame); transform-origin: 50% 0; animation: nijimu 12s ease-in-out infinite; animation-delay: var(--t); }
+@keyframes nijimu { 0% { transform: scale(0.6, 0.3); opacity: 0; background: #F1EBDD; } 12% { opacity: 1; } 45% { transform: scale(1); background: #F1EBDD; } 80% { background: #A8692E; opacity: 1; } 92% { background: #6B4A2B; opacity: 1; } 100% { transform: scale(1); background: #6B4A2B; opacity: 0; } }
 @media (min-width: 960px) {
   body { display: grid; grid-template-columns: minmax(0, 1fr) 460px 88px; grid-template-rows: auto 1fr auto; min-height: 100vh; }
   .kami { grid-area: 1 / 1; } .ashi { grid-area: 3 / 1; }
@@ -41,7 +42,7 @@ h1 { font-size: 32px; margin: 0 0 16px; }
   .hanashi { grid-area: 2 / 1; padding: 88px 48px 48px; max-width: 680px; }
   h1 { font-size: 56px; margin-bottom: 24px; }
   .hanashi p { max-width: 440px; }
-  .miki { grid-area: 1 / 2 / 4 / 3; margin: 0; padding: 48px 24px 48px 24px; }
+  .miki { grid-area: 1 / 2 / 4 / 3; margin: 0; padding: 48px 24px 48px 24px; -webkit-mask: none; mask: none; }
 }
 @media (prefers-reduced-motion: reduce) { .shizuku i { animation: none; } }
 </style>
@@ -53,11 +54,11 @@ h1 { font-size: 32px; margin: 0 0 16px; }
     <h1>一本の木の、<br>最後の一年</h1>
     <p>漆は、ウルシの木の樹液です。植えて15〜20年たった木に溝を彫り、にじみ出たところをすくいます。</p>
     <p>一本の木から一年に採れるのは約200gです。採り終えた木は伐り、根から出る芽を次の木に育てます。</p>
-    <p class="note">漆掻きの溝は、回を重ねるごとに長くなります。この幹の溝は、1本ごとに読み物へつながっています。</p>
+    <p>漆掻きの溝は、下から上へ、回を重ねるごとに長くなります。この幹の溝は、1本ごとに読み物へつながっています。</p>
   </section>
   <nav class="miki" aria-label="幹の溝から選ぶ">
     <ol class="hen">
-      <li class="ima" style="--d:0"><a href="taiken/"><span class="dai">漆をとってみる</span><span class="ichi">溝を彫って、職人の一年を体験</span><span class="shizuku" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></a></li>
+      <li class="ima" style="--d:0"><a href="taiken/"><span class="dai">漆をとってみる</span><span class="ichi">溝を彫って、職人の一年を体験</span><span class="shizuku" aria-hidden="true"><i style="--x:13%;--w:7px;--t:-5.2s"></i><i style="--x:24%;--w:12px;--t:-5.6s"></i><i style="--x:29%;--w:6px;--t:-5.0s"></i><i style="--x:52%;--w:9px;--t:-5.4s"></i><i style="--x:71%;--w:13px;--t:-5.7s"></i><i style="--x:83%;--w:7px;--t:-5.1s"></i></span></a></li>
       <li style="--d:1"><a href="nani/"><span class="dai">漆ってなに？</span><span class="ichi">なぜ、湿らせて固めるのか</span></a></li>
       <li style="--d:2"><a href="utsuwa/"><span class="dai">一滴が器になるまで</span><span class="ichi">輪島塗の椀ができる順番を追う</span></a></li>
       <li style="--d:3"><a href="rekishi/"><span class="dai">9000年の漆</span><span class="ichi">北海道で出た、最古級の漆</span></a></li>
