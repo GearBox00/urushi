@@ -1,8 +1,10 @@
 /* 情報サイトの共通の値（DESIGN.md 9章：掻き終えた幹の、傷の並びをそのまま読む）。ここに無い値を足すときは、先に DESIGN.md を直す */
+/* 本来の書体が届くまでの、数字の仮の書体。幅を本来の書体（1字 0.467）に合わせ、届いたときに行数が変わらないようにする */
+@font-face { font-family: 'Kari Suuji'; src: local('Arial'), local('Roboto'), local('Helvetica Neue'); size-adjust: 84%; unicode-range: U+25, U+30-39; }
 :root {
   --ji: #DEDCD6; --mizo: #2A2622; --juhi: #5C554B; --sen: #A9A398; --hada: #D3B98F;
   --nama: #F1EBDD; --ame: #A8692E; --katsu: #6B4A2B;
-  --dai: 'Zen Antique Soft', serif; --hon: 'Zen Kaku Gothic New', sans-serif;
+  --dai: 'Zen Antique Soft', serif; --hon: 'Zen Kaku Gothic New', 'Kari Suuji', sans-serif;
   --step: 14px; /* 溝1段ごとの長さの差 */
 }
 * { box-sizing: border-box; }

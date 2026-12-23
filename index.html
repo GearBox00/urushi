@@ -24,6 +24,10 @@
 .hanashi { padding: 24px 16px 24px; }
 h1 { font-size: 32px; margin: 0 0 16px; }
 .hanashi p { margin: 0 0 8px; }
+/* 立体の入口（DESIGN.md 13章）。絵は体験の画面そのもの */
+.rin { display: block; margin-top: 16px; }
+.rin img { display: block; width: 100%; height: auto; }
+.rin span { display: inline-block; padding: 8px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 /* スマホは、幹に寄って画面の幅いっぱいに見せる（左右の輪郭は画面の外。DESIGN.md 11-1） */
 .miki { padding: 48px 16px; background: url(img/miki.webp) 50% 0 / 112% auto repeat-y; }
 .hen { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
@@ -40,7 +44,7 @@ h1 { font-size: 32px; margin: 0 0 16px; }
   main { display: contents; }
   .hanashi { grid-area: 2 / 1; padding: 48px; max-width: 680px; align-self: center; }
   h1 { font-size: 56px; margin-bottom: 24px; }
-  .hanashi p { max-width: 440px; }
+  .hanashi p, .rin { max-width: 440px; }
   .miki { grid-area: 1 / 2 / 4 / 3; margin: 0; padding: 48px 24px; background-size: 100% auto; }
 }
 @media (prefers-reduced-motion: reduce) { .shizuku i { animation: none; } }
@@ -54,6 +58,7 @@ h1 { font-size: 32px; margin: 0 0 16px; }
     <p>漆は、ウルシの木の樹液です。植えて15&#8288;〜&#8288;20年たった木に溝を彫り、にじみ出たところをすくいます。</p>
     <p>一本の木から一年に採れるのは約200gです。採り終えた木は伐り、根から出る芽を次の木に育てます。</p>
     <p>漆掻きの溝は、下から上へ、回を重ねるごとに長くなります。この幹の溝は、1本ごとに読み物へつながっています。</p>
+    <a class="rin" href="taiken/#rittai"><img src="img/rin.webp" width="880" height="396" alt="立体で描いた、初夏のウルシの林。下草の中に、幹が間をあけて並ぶ"><span>立体の林を歩いて、漆を掻く木を選ぶ</span></a>
   </section>
   <nav class="miki" aria-label="幹の溝から選ぶ">
     <ol class="hen">

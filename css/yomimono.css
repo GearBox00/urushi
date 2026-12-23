@@ -39,6 +39,7 @@ ol.steps li { margin-bottom: 8px; }
 .src { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--sen); font-size: 12px; line-height: 1.75; color: var(--juhi); }
 .src ol { padding-left: 22px; margin: 0; }
 .src li { margin-bottom: 8px; overflow-wrap: anywhere; }
+.src a { padding: 4px 0; } /* 指で押せる高さ（24px以上）にする */
 
 /* ページの終わり：左寄せの2行 */
 .tsugi { margin-top: 48px; border-top: 6px solid var(--mizo); }

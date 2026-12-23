@@ -522,7 +522,7 @@ async function load3D() {
   }
 }
 let want = '2d', loading3D = null; // want：最後に押された方。読み込み中に「絵」を押したら、絵のままにする
-function pressMode(m) { for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m)); }
+function pressMode(m) { for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m)); $('toRittai').hidden = m === '3d'; }
 async function setMode(m) {
   want = m; pressMode(m);
   $('loading').hidden = true;
@@ -551,6 +551,7 @@ async function setMode(m) {
   lastUi = '';
 }
 for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
+$('toRittai').addEventListener('click', () => setMode('3d'));
 window.addEventListener('resize', () => view && view.resize());
 // 「はじめに」を閉じたときなど、場面の大きさが変わったら描き直す
 new ResizeObserver(() => { if (view) view.resize(); }).observe(stage);
@@ -603,6 +604,7 @@ function loop(now) {
   scene = createKaki({ sfx, demo: true });
   showIntro();
   requestAnimationFrame(loop);
+  if (location.hash === '#rittai') setMode('3d'); // トップの林の絵から来たときは、立体で始める
 })();
 
 // 確認用（ブラウザから状態を読む・章へ飛ぶ）
