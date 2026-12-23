@@ -570,9 +570,9 @@ function loop(now) {
 }
 
 (async () => {
-  const trunk = await load('img/trunk2d.webp');
+  const [trunk, happa, kusa, tsuchi, yuki] = await Promise.all(['trunk2d', 'happa', 'ji_kusa', 'ji_tsuchi', 'ji_yuki'].map((n) => load(`img/${n}.webp`)));
   trunkImg = trunk;
-  view2d = createView2D($('c2d'), trunk);
+  view2d = createView2D($('c2d'), trunk, { happa, kusa, tsuchi, yuki });
   await setMode('2d');
   scene = createKaki({ sfx, demo: true });
   showIntro();

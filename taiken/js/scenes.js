@@ -313,7 +313,7 @@ export function createBassai(o = {}) {
         s.oi.depth = Math.min(1 - s.uke.depth, s.oi.depth + dt * 0.11);
         if (hinge() < 0.04) {
           s.saw = null; sawSound(false); s.oi.depth = 0; s.failFlash = 1.2; sfx('ng');
-          s.feedback = 'つる（切り残し）が無くなりました。こうなると、木が思わぬ向きに倒れることがあります。追い口をやり直します。';
+          s.feedback = 'つるが無くなり、思わぬ向きに倒れるおそれがあります。追い口をやり直します。';
           s.feedbackLevel = 'danger';
         }
       }

@@ -25,8 +25,9 @@ dt small { margin-left: 8px; font-family: var(--hon); font-size: 12px; color: va
 dd { margin: 0; }
 ol.steps { margin: 0 0 16px; padding-left: 1.6em; }
 ol.steps li { margin-bottom: 8px; }
-.year { font-family: var(--dai); font-size: 22px; }
+.year { font-family: var(--dai); }
 .big { font-family: var(--dai); font-size: 56px; line-height: 1; }
+.suuji { margin: 0; font-family: var(--dai); font-size: 22px; line-height: 1.4; }
 .kabure { font-weight: 700; margin-bottom: 0; }
 .go { display: none; } /* 体験への案内は、ページの終わりの2行にまとめる */
 
@@ -40,24 +41,42 @@ ol.steps li { margin-bottom: 8px; }
 .tsugi a { font-family: var(--dai); font-size: 16px; display: inline-flex; align-items: center; min-height: 48px; }
 
 /* ---- ページごとの見出しの形 ---- */
-/* 工程：その段階の色の帯（色は 8-6） */
-.p-utsuwa .sec:nth-of-type(n+2):nth-of-type(-n+6) h2 { padding-top: 24px; position: relative; }
-.p-utsuwa .sec h2::before { content: none; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--iro); }
-.p-utsuwa .sec:nth-of-type(n+2):nth-of-type(-n+6) h2::before { content: ''; }
+/* 工程：左に塗りの層の帯が、節をまたいで途切れず続く（色は 8-6） */
+.p-utsuwa .sec:nth-of-type(n+2):nth-of-type(-n+6) { position: relative; margin-top: 0; padding: 0 0 48px 40px; }
+.p-utsuwa .sec:nth-of-type(2) { margin-top: 48px; }
+.p-utsuwa .sec:nth-of-type(n+2):nth-of-type(-n+6)::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: var(--iro); }
+.p-utsuwa .sec:nth-of-type(6) { padding-bottom: 8px; }
 .p-utsuwa .sec:nth-of-type(2) { --iro: #B98A5A; } .p-utsuwa .sec:nth-of-type(3) { --iro: #6B5E50; } .p-utsuwa .sec:nth-of-type(4) { --iro: #3A2A24; }
 .p-utsuwa .sec:nth-of-type(5) { --iro: #14110F; } .p-utsuwa .sec:nth-of-type(6) { --iro: #C9A84C; }
+.p-utsuwa dl > div { border: 0; padding: 0 0 16px; }
 /* 歴史：年代を左の列に */
 .p-rekishi .sec > .mark { display: block; font-family: var(--dai); font-size: 22px; line-height: 1.4; }
 .p-rekishi .sec h2 { font-size: 16px; }
-/* 産地：地名を大きく、所在地をすぐ下に */
+/* 産地：地名を大きく、所在地をすぐ下に。広い画面では話を右に並べる */
 .p-sanchi .sec h2 { font-size: 32px; margin-bottom: 0; }
-.p-sanchi .sec:first-of-type h2 { font-size: 22px; margin-bottom: 16px; }
-.p-sanchi .sec:last-of-type h2 { font-size: 22px; margin-bottom: 8px; }
+.p-sanchi .sec:first-of-type h2, .p-sanchi .sec:last-of-type h2 { font-size: 22px; margin-bottom: 8px; }
+/* 本物にふれる：場所の名前で引く */
+.p-fureru .sec h2 { font-size: 16px; padding-top: 8px; border-top: 6px solid var(--mizo); }
+.p-fureru .sec h3 { font-family: var(--dai); font-weight: 400; font-size: 22px; }
+/* このサイトについて：ふつうの文 */
+.p-about .sec { margin-top: 24px; }
+.p-about .sec h2 { font-size: 16px; margin-bottom: 8px; }
 /* 道具：絵を大きく、左に */
 .dougu-e { width: 88px; height: 88px; display: block; }
 .p-dougu .e-ari { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; align-items: center; }
 .p-dougu .e-ari .dougu-e { grid-row: 1 / 3; }
 .p-dougu .e-ari dt { align-self: end; } .p-dougu .e-ari dd { align-self: start; }
+/* 言葉：辞書のように、左に言葉・右に意味 */
+.p-dougu dl > div:not(.e-ari) { display: grid; grid-template-columns: 7em minmax(0, 1fr); column-gap: 16px; }
+.p-dougu dl > div:not(.e-ari) small { display: block; margin: 0; }
+
+/* ---- 写真（DESIGN.md 10-2） ---- */
+.shashin { margin: 24px 0; }
+.shashin img { display: block; width: 100%; height: auto; }
+.shashin figcaption { margin-top: 8px; font-size: 14px; line-height: 1.7; }
+.shashin small { display: block; font-size: 12px; color: var(--juhi); }
+.narabe { display: grid; grid-template-columns: minmax(0, 714fr) minmax(0, 816fr); gap: 16px; } /* 2枚の高さがそろう幅の比 */
+.narabe .shashin { margin-top: 8px; }
 
 .chizu { width: 100%; max-width: 440px; height: auto; display: block; margin: 16px 0 8px; }
 .chizu text { font-family: var(--hon); font-weight: 700; font-size: 12px; fill: var(--mizo); }
@@ -67,18 +86,15 @@ ol.steps li { margin-bottom: 8px; }
 .zu-title { font-weight: 700; font-size: 14px; margin: 0 0 8px; }
 .zu figcaption { font-size: 14px; color: var(--juhi); line-height: 1.7; margin-top: 8px; }
 .sou { list-style: none; margin: 0; padding: 0; }
-.sou li { display: grid; grid-template-columns: minmax(72px, 30%) minmax(0, 1fr); column-gap: 16px; align-items: center; font-size: 14px; line-height: 1.5; }
-.sou .band { display: block; }
+.sou li { display: grid; grid-template-columns: minmax(72px, 30%) minmax(0, 1fr); column-gap: 16px; align-items: stretch; font-size: 14px; line-height: 1.5; }
+.sou .band { display: block; } .sou .name { align-self: center; padding: 4px 0; } /* 層はすき間なく重ねる */
 .sou b { margin-right: 8px; }
-.sou .kasho .band { height: 6px; background: #C9A84C; }
-.sou .uwa .band { height: 24px; background: #14110F; }
-.sou .naka .band { height: 24px; background: #3A2A24; }
-.sou .shitaji .band { height: 48px; background: #6B5E50; }
-.sou .nuno .band { height: 6px; background: #D9CDB2; }
-.sou .kiji .band { height: 88px; background: #B98A5A; }
-.nenpyo { list-style: none; margin: 0; padding: 0; }
-.nenpyo li { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--sen); font-size: 14px; line-height: 1.6; }
-.nenpyo .toshi { font-weight: 700; }
+.sou .kasho .band { min-height: 6px; background: #C9A84C; }
+.sou .uwa .band { min-height: 24px; background: #14110F; }
+.sou .naka .band { min-height: 24px; background: #3A2A24; }
+.sou .shitaji .band { min-height: 48px; background: #6B5E50; }
+.sou .nuno .band { min-height: 6px; background: #D9CDB2; }
+.sou .kiji .band { min-height: 88px; background: #B98A5A; }
 .masu { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; max-width: 260px; }
 .masu span { aspect-ratio: 1; background: var(--sen); }
 .masu span.kuni, .masu-hanrei i.kuni { background: var(--mizo); }
@@ -94,5 +110,13 @@ ol.steps li { margin-bottom: 8px; }
   .atama h1 { font-size: 32px; }
   .page { padding: 48px 0 88px; }
   .sec { margin-top: 88px; }
+  .p-about .sec { margin-top: 48px; }
+  .p-utsuwa .sec:nth-of-type(n+2):nth-of-type(-n+6) { padding-left: 48px; }
+  .p-sanchi .sec:not(:first-of-type):not(:last-of-type) { margin-top: 48px; }
+  .p-sanchi .sec:not(:first-of-type):not(:last-of-type) > div { display: grid; grid-template-columns: 11em minmax(0, 1fr); column-gap: 24px; }
+  .p-sanchi .sec:not(:first-of-type):not(:last-of-type) > div > * { grid-column: 2; }
+  .p-sanchi .sec:not(:first-of-type):not(:last-of-type) h2 { grid-column: 1; grid-row: 1; }
+  .p-sanchi .sec:not(:first-of-type):not(:last-of-type) h2 + .note { grid-column: 1; grid-row: 2; align-self: start; }
+  .p-sanchi .sec:not(:first-of-type):not(:last-of-type) .note + p { grid-row: 1 / 4; margin-top: 8px; }
   .p-rekishi .sec { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 24px; }
 }

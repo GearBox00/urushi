@@ -15,8 +15,8 @@ const SEASON_TINT = { seika: 'rgba(20,34,18,0.55)', aki: 'rgba(168,124,60,0.28)'
 const TRUNK_LOOK = 7; // 2D の歩ける林で、幹を実際の太さの何倍で描くか
 const UI_FONT = '"BIZ UDPGothic", sans-serif';
 
-export function createView2D(canvas, img) {
-  const ctx = canvas.getContext('2d');
+export function createView2D(canvas, img, e = {}) {
+  let ctx = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1, world = null, season = 'shoka', vCenter = 25;
   const geo = {}; // 最後に描いたときの位置合わせ（指の位置を直すのに使う）
 
@@ -103,8 +103,57 @@ export function createView2D(canvas, img) {
 
   // 生成した幹の絵の、幹の部分だけを切り出して貼る
   function trunkStrip(x, y, w, h) {
-    const srcH = Math.min(img.height, (h / w) * (IMG_TRUNK.x1 - IMG_TRUNK.x0));
-    ctx.drawImage(img, IMG_TRUNK.x0, 0, IMG_TRUNK.x1 - IMG_TRUNK.x0, srcH, x, y, w, h);
+    // 絵の縦横の比は変えない。足りない分は、上下を返した絵を継いで伸ばす（引き伸ばすと別の木に見えるため。2026-12-23）
+    const sw = IMG_TRUNK.x1 - IMG_TRUNK.x0, k = w / sw, piece = img.height * k;
+    for (let n = 0, d = 0; d < h; n++, d += piece) {
+      const ph = Math.min(piece, h - d);
+      ctx.save(); ctx.translate(x, y + d);
+      if (n % 2) { ctx.scale(1, -1); ctx.drawImage(img, IMG_TRUNK.x0, img.height - ph / k, sw, ph / k, 0, -ph, w, ph); }
+      else ctx.drawImage(img, IMG_TRUNK.x0, 0, sw, ph / k, 0, 0, w, ph);
+      ctx.restore();
+    }
+  }
+
+  // ---------- 幹の絵から作った部品（DESIGN.md 10-1） ----------
+  // 小葉1枚。(x,y) が付け根、angle は下向きを0とした向き。k は 0〜2 が緑、3 が赤い新芽
+  function koba(c, x, y, len, wid, angle, k) {
+    c.save(); c.translate(x, y); c.rotate(angle);
+    c.drawImage(e.happa, k * 72, 0, 72, 176, -wid / 2, 0, wid, len);
+    c.restore();
+  }
+  // 羽のような葉：軸の左右に小葉が並び、先に1枚（ウルシの葉）
+  function hane(c, len, pairs, k, line) {
+    c.strokeStyle = k === 3 ? C.katsu : C.season.seika.main; c.lineWidth = line; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * 0.05, len * 0.45, 0, len * 0.74); c.stroke();
+    for (let j = 0; j < pairs; j++) {
+      const y = len * (0.24 + 0.46 * j / Math.max(1, pairs - 1)), l = len * (0.36 - 0.04 * Math.abs(j - 1));
+      koba(c, 0, y, l, l * 0.42, -1.12, k === 3 ? 3 : (j + k) % 3); koba(c, 0, y + len * 0.02, l, l * 0.42, 1.12, k === 3 ? 3 : (j + k + 1) % 3);
+    }
+    koba(c, 0, len * 0.7, len * 0.32, len * 0.14, 0, k);
+  }
+  // 地面を敷く。場面の(0,0)に合わせてくり返すので、動いても地面が滑らない
+  function jimen(im, ox, oy, size, top = 0) {
+    for (let y = ((oy % size) - size) % size; y < H; y += size) for (let x = ((ox % size) - size) % size; x < W; x += size) {
+      if (y + size > top) ctx.drawImage(im, x, y, size + 0.6, size + 0.6);
+    }
+  }
+  // 上から見た幹：樹皮を丸く貼り、墨の輪郭
+  function mikiUe(c, x, y, r, line) {
+    c.save(); c.beginPath(); c.ellipse(x, y, r, r * 0.92, 0, 0, Math.PI * 2); c.clip();
+    c.drawImage(img, IMG_TRUNK.x0 + 20, 300, 240, 240, x - r, y - r, 2 * r, 2 * r); c.restore();
+    c.strokeStyle = C.sumi; c.lineWidth = line; c.beginPath(); c.ellipse(x, y, r, r * 0.92, 0, 0, Math.PI * 2); c.stroke();
+  }
+  // 切り株：樹皮の輪の中に、切り口と年輪
+  function kirikabu(x, y, r) {
+    mikiUe(ctx, x, y, r, 1.2);
+    ctx.fillStyle = '#D9CDB2'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.8, r * 0.73, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = C.hi; ctx.lineWidth = 0.8;
+    for (const k of [0.8, 0.55, 0.3]) { ctx.beginPath(); ctx.ellipse(x + r * 0.03, y, r * k, r * k * 0.9, 0.3, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  // 根元が太く、先が細い枝
+  function eda(x0, y0, x1, y1, w0) {
+    const a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2, dx = Math.cos(a) * w0 / 2, dy = Math.sin(a) * w0 / 2, mx = (x0 + x1) / 2 + dx, my = (y0 + y1) / 2 + dy;
+    ctx.beginPath(); ctx.moveTo(x0 + dx, y0 + dy); ctx.quadraticCurveTo(mx + dx * 0.6, my + dy * 0.6, x1, y1); ctx.quadraticCurveTo(mx - dx * 0.6, my - dy * 0.6, x0 - dx, y0 - dy); ctx.closePath(); ctx.fill();
   }
 
   // ---------- 歩ける林（上から見た絵地図。自分は画面の中ほど少し下） ----------
@@ -130,7 +179,7 @@ export function createView2D(canvas, img) {
         for(let i=0;i<12;i++) {const p=pts[i],n=pts[(i+1)%12];c.quadraticCurveTo(p[0],p[1],(p[0]+n[0])/2,(p[1]+n[1])/2);}
         c.closePath();c.fill();c.restore();
       };
-      c.fillStyle=S.bg;c.fillRect(-origin,-origin,size,size);
+      for(let gx=-origin;gx<origin;gx+=6) for(let gz=-origin;gz<origin;gz+=6) c.drawImage(e.kusa,gx,gz,6.02,6.02);
       // ところどころ紙の地を残すように淡く色を置く（地図の四角い枠や方眼は描かない）
       for(let i=0;i<260;i++) {
         const x=(rnd()*2-1)*(origin-1),z=(rnd()*2-1)*(origin-1);
@@ -146,13 +195,7 @@ export function createView2D(canvas, img) {
         c.beginPath();c.moveTo(x,z);c.quadraticCurveTo(x+0.03,z-0.04,x+0.08+rnd()*0.08,z-0.03);c.stroke();
       }
       c.globalAlpha=1;
-      const leaflet=(x,y,length,width,angle,color,alpha)=>{
-        c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=alpha;
-        c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-width,length*0.24,-width,length*0.68,0,length);
-        c.bezierCurveTo(width*0.8,length*0.72,width,length*0.24,0,0);
-        c.fillStyle=color;c.fill();c.strokeStyle=C.sumi;c.lineWidth=0.012;c.globalAlpha=0.36;c.stroke();
-        c.beginPath();c.moveTo(0,0.02);c.lineTo(0,length*0.85);c.globalAlpha=0.18;c.stroke();c.restore();
-      };
+      const leaflet=(x,y,length,width,angle,k)=>koba(c,x,y,length,width*2,angle,k);
       for(const t of w.trees) {
         seed=(t.id+1)*7919;
         c.save();c.translate(t.x,t.z);
@@ -163,20 +206,20 @@ export function createView2D(canvas, img) {
         const r=Math.max(0.07,t.r*TRUNK_LOOK); // 幹は実際の太さの7倍（どの木にも同じ倍率。2026-11-26 ユーザー指示）
         c.globalAlpha=0.8;c.strokeStyle=C.hi;c.lineWidth=0.025;
         for(let b=0;b<3;b++){const a=turn+b*2.1;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*(r+0.09),Math.sin(a)*(r+0.09));c.stroke();}
-        c.globalAlpha=1;c.fillStyle=C.katsu;c.beginPath();c.ellipse(0,0,r,r*0.88,turn,0,Math.PI*2);c.fill();
+        c.globalAlpha=1;mikiUe(c,0,0,r,0.02);
         for(let b=0;b<nb;b++) {
           const angle=turn+(b+(rnd()-0.5)*0.8)*Math.PI*2/nb;
           c.save();c.rotate(angle);const reach=spread*(0.55+rnd()*0.6), bend=(rnd()-0.5)*0.3;
           c.strokeStyle=C.hi;c.globalAlpha=0.55;c.lineWidth=0.018;
           c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(bend,reach*0.5,0,reach);c.stroke();
           const pairs=Math.max(2,Math.min(5,Math.round(reach*4.5)));
+          c.globalAlpha=1;
           for(let j=0;j<pairs;j++) {
             const y=0.18+(reach-0.25)*j/pairs,len=(0.31-j*0.025)*(0.85+rnd()*0.3);
-            const col=(b+j)%3?S.main:C.season.seika.main;
-            leaflet(0,y,len,0.085,-1.05+(rnd()-0.5)*0.25,col,0.70);
-            leaflet(0,y+0.045,len*0.92,0.08,1.05+(rnd()-0.5)*0.25,col,0.62);
+            leaflet(0,y,len,0.085,-1.05+(rnd()-0.5)*0.25,(b+j)%3);
+            leaflet(0,y+0.045,len*0.92,0.08,1.05+(rnd()-0.5)*0.25,(b+j+1)%3);
           }
-          leaflet(0,reach*0.79,0.29,0.09,0,S.main,0.76);c.restore();
+          c.globalAlpha=1;leaflet(0,reach*0.79,0.29,0.09,0,b%3);c.restore();
         }
         c.restore();
       }
@@ -231,25 +274,27 @@ export function createView2D(canvas, img) {
 
   function label(text, x, y, align = 'left', color = C.sumi, size = 12) {
     ctx.font = `${size}px ${UI_FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    if (season === 'fuyu') { ctx.strokeStyle = C.season.fuyu.bg; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(text, x, y); } // 枝に重なっても読めるように縁取る
     ctx.fillStyle = season === 'seika' ? C.nama : color; ctx.fillText(text, x, y);
   }
 
   // ---------- 上から見た図の共通 ----------
   function topSetup(w) {
     geo.k = Math.min(W, H) / (2 * w.span);
-    const S = C.season[season];
-    ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.season[season].bg; ctx.fillRect(0, 0, W, H);
+    jimen(season === 'mebuki' ? e.tsuchi : e.yuki, W / 2 - w.cx * geo.k, H / 2 - w.cz * geo.k, Math.max(240, 4 * geo.k));
   }
   const TX = (w, x) => W / 2 + (x - w.cx) * geo.k;
   const TZ = (w, z) => H / 2 + (z - w.cz) * geo.k;
 
-  function bareTree(x, y, r) { // 冬の木を上から：幹の点と、四方の枝
-    ctx.strokeStyle = C.hi; ctx.lineWidth = 1;
+  function bareTree(x, y, r) { // 冬の木を上から：樹皮の幹と、二股に分かれる枝
+    ctx.fillStyle = C.hi;
     for (let i = 0; i < 6; i++) {
-      const a = i * 1.05 + r;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * 2.4, y + Math.sin(a) * r * 2.4); ctx.stroke();
+      const a = i * 1.05 + r + Math.sin(x + i * 2.3) * 0.25, l = r * (2.6 + Math.sin(y + i * 1.7) * 0.7), mx = x + Math.cos(a) * l * 0.55, my = y + Math.sin(a) * l * 0.55;
+      eda(x, y, x + Math.cos(a) * l, y + Math.sin(a) * l, r * 0.5);
+      for (const d of [0.55, -0.5]) eda(mx, my, mx + Math.cos(a + d) * l * 0.45, my + Math.sin(a + d) * l * 0.45, r * 0.25);
     }
-    ctx.fillStyle = C.hi; ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, Math.PI * 2); ctx.fill();
+    mikiUe(ctx, x, y, r * 0.8, 1);
   }
 
   // ---------- 倒す向き ----------
@@ -258,10 +303,9 @@ export function createView2D(canvas, img) {
     const x0 = TX(w, 0), z0 = TZ(w, 0);
     ctx.setLineDash([5, 6]); ctx.strokeStyle = C.hi; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.arc(x0, z0, w.zoneR * geo.k, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-    label('人を入れない範囲（木の高さの2倍）', x0, z0 - w.zoneR * geo.k + 14, 'center', C.hi);
     // 開いている向き（2つ）を、薄い扇形で見せる
     for (const g of w.gaps || []) {
-      ctx.fillStyle = C.season.fuyu.main; ctx.globalAlpha = 0.14;
+      ctx.fillStyle = C.season.fuyu.main; ctx.globalAlpha = 0.3;
       ctx.beginPath(); ctx.moveTo(x0, z0); ctx.arc(x0, z0, w.treeH * 1.15 * geo.k, g.from, g.to); ctx.closePath(); ctx.fill();
       ctx.globalAlpha = 1;
     }
@@ -269,8 +313,9 @@ export function createView2D(canvas, img) {
     const pl = { x: 3.2, z: 1.3 };
     ctx.setLineDash([3, 4]); ctx.strokeStyle = C.sumi; ctx.lineWidth = 1;
     ctx.strokeRect(TX(w, pl.x) - 9, TZ(w, pl.z) - 9, 18, 18); ctx.setLineDash([]);
-    label('置き場', TX(w, pl.x) + 13, TZ(w, pl.z));
     for (const o of w.others) bareTree(TX(w, o.x), TZ(w, o.z), Math.max(3, o.d * 0.35));
+    label('置き場', TX(w, pl.x) + 13, TZ(w, pl.z));
+    label('人を入れない範囲（木の高さの2倍）', x0, z0 - w.zoneR * geo.k + 14, 'center', C.hi);
     if (w.dir != null) {
       const ex = TX(w, Math.cos(w.dir) * w.treeH), ez = TZ(w, Math.sin(w.dir) * w.treeH);
       ctx.strokeStyle = w.dirOk ? C.sumi : C.shu; ctx.lineWidth = 6; ctx.lineCap = 'round';
@@ -289,12 +334,14 @@ export function createView2D(canvas, img) {
 
   // ---------- 片付け ----------
   function bundle(x, y, s, grabbed) {
-    ctx.strokeStyle = C.hi; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
     for (let i = -3; i <= 3; i++) {
-      ctx.beginPath(); ctx.moveTo(x - s, y + i * s * 0.12); ctx.lineTo(x + s, y + i * s * 0.08 - s * 0.1); ctx.stroke();
+      const y0 = y + i * s * 0.12, y1 = y + i * s * 0.08 - s * 0.1;
+      ctx.fillStyle = i % 2 ? C.hi : C.katsu;
+      eda(x - s, y0, x + s, y1, Math.max(3, s * 0.13));
+      eda(x + s * 0.2, (y0 + y1) / 2, x + s * 0.75, y1 + (i % 2 ? -1 : 1) * s * 0.16, Math.max(1.6, s * 0.06));
     }
-    ctx.strokeStyle = C.katsu; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x, y - s * 0.45); ctx.lineTo(x, y + s * 0.45); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.strokeStyle = C.sumi; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y - s * 0.45); ctx.lineTo(x, y + s * 0.4); ctx.stroke();
+    ctx.strokeStyle = C.ame; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y - s * 0.45); ctx.lineTo(x, y + s * 0.4); ctx.stroke();
     if (grabbed) { ctx.strokeStyle = C.sumi; ctx.lineWidth = 1.5; ctx.strokeRect(x - s - 5, y - s * 0.6, 2 * s + 10, s * 1.2); }
   }
 
@@ -306,11 +353,11 @@ export function createView2D(canvas, img) {
     ctx.strokeRect(TX(w, p.x - p.r), TZ(w, p.z - p.r), 2 * p.r * geo.k, 2 * p.r * geo.k); ctx.setLineDash([]);
     label('置き場', TX(w, p.x), TZ(w, p.z - p.r) - 10, 'center');
     // 倒れた幹
-    const c = Math.cos(w.dir), s = Math.sin(w.dir);
-    ctx.strokeStyle = C.hi; ctx.lineCap = 'butt'; ctx.lineWidth = Math.max(6, 0.14 * geo.k);
-    ctx.beginPath(); ctx.moveTo(TX(w, c * 0.3), TZ(w, s * 0.3)); ctx.lineTo(TX(w, c * 8), TZ(w, s * 8)); ctx.stroke();
-    ctx.fillStyle = C.nama; ctx.strokeStyle = C.hi; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(TX(w, 0), TZ(w, 0), Math.max(5, 0.08 * geo.k), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const tw = Math.max(10, 0.18 * geo.k), tl = 7.7 * geo.k;
+    ctx.save(); ctx.translate(TX(w, 0), TZ(w, 0)); ctx.rotate(w.dir - Math.PI / 2);
+    trunkStrip(-tw / 2, 0.3 * geo.k, tw, tl); roundShade(0, tw / 2, 0.3 * geo.k, tl);
+    ctx.strokeStyle = C.sumi; ctx.lineWidth = 1; ctx.strokeRect(-tw / 2, 0.3 * geo.k, tw, tl); ctx.restore();
+    kirikabu(TX(w, 0), TZ(w, 0), Math.max(8, 0.12 * geo.k));
     label('切り株', TX(w, 0) + 10, TZ(w, 0) - 12);
     let stack = 0;
     for (const b of w.bundles) {
@@ -323,23 +370,18 @@ export function createView2D(canvas, img) {
   function drawMebuki(w) {
     topSetup(w);
     const G = w.G;
-    ctx.fillStyle = 'rgba(107,74,43,0.32)';
-    ctx.fillRect(0, 0, W, H); // 地面は画面いっぱいに（四角く切らない）
     const main = C.season.mebuki.main, cs = G.size * geo.k;
-    ctx.strokeStyle = main; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
     for (let j = 0; j < G.n; j++) for (let i = 0; i < G.n; i++) {
       if (!w.grass[j * G.n + i]) continue;
       const x = TX(w, G.x0 + i * G.size), y = TZ(w, G.z0 + j * G.size);
       for (let q = 0; q < 5; q++) {
-        const bx = x + ((i * 7 + q * 13) % 10) / 10 * cs, by = y + ((j * 11 + q * 7) % 10) / 10 * cs;
-        ctx.beginPath(); ctx.moveTo(bx, by + 4); ctx.lineTo(bx + (q % 2 ? 3 : -3), by - 5); ctx.stroke();
+        const bx = x + ((i * 7 + q * 13) % 10) / 10 * cs, by = y + ((j * 11 + q * 7) % 10) / 10 * cs, t = (i * 3 + j * 5 + q) % 4;
+        ctx.fillStyle = t ? main : C.season.shoka.main;
+        for (const d of [-4, 0.5, 4.5]) eda(bx, by + 5, bx + d + (q % 2 ? 1 : -1), by - 6 + Math.abs(d) * 0.6, 2.4);
       }
     }
     // 切り株
-    const sx = TX(w, 0), sz = TZ(w, 0), sr = Math.max(9, 0.07 * geo.k);
-    ctx.fillStyle = C.nama; ctx.beginPath(); ctx.arc(sx, sz, sr, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = C.hi; ctx.lineWidth = 2; ctx.stroke();
-    ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(sx, sz, sr * 0.55, 0, Math.PI * 2); ctx.stroke();
+    kirikabu(TX(w, 0), TZ(w, 0), Math.max(10, 0.08 * geo.k));
     for (const q of w.sprouts) sprout(w, q);
   }
 
@@ -351,15 +393,14 @@ export function createView2D(canvas, img) {
     const shake = q.hit > 0 ? Math.sin(q.hit * 40) * 3 : 0;
     ctx.save(); ctx.translate(x + shake + q.bend * r * 0.9, y + q.bend * r * 0.4);
     ctx.scale(1, 1 - q.bend * 0.55);
-    const n = big ? 7 : 2;
-    ctx.fillStyle = C.season.seika.main; ctx.strokeStyle = C.sumi; ctx.lineWidth = 0.8;
+    // 開いたばかりの芽は赤く、育つと緑の葉になる
+    const n = big ? 5 : 3;
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + q.id;
-      ctx.save(); ctx.rotate(a);
-      ctx.beginPath(); ctx.ellipse(r * 0.55, 0, r * 0.5, r * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.rotate((i + ((q.id * 7 + i * 5) % 4) * 0.08) / n * Math.PI * 2 + q.id * 1.3);
+      hane(ctx, r * (big ? 1.25 : 1.5) * (1 - ((i * 3 + q.id) % 3) * 0.1), big ? 4 : 2, big ? (i + q.id) % 3 : 3, 1.4);
       ctx.restore();
     }
-    ctx.fillStyle = C.katsu; ctx.beginPath(); ctx.arc(0, 0, big ? 3 : 2, 0, Math.PI * 2); ctx.fill();
+    if (big) for (let i = 0; i < 2; i++) { ctx.save(); ctx.rotate(i * 2.6 + q.id); hane(ctx, r * 0.5, 2, 3, 1); ctx.restore(); }
     ctx.restore();
     if (q.tagged) {
       ctx.strokeStyle = C.sumi; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.stroke();
@@ -379,26 +420,27 @@ export function createView2D(canvas, img) {
     const X = (s) => W / 2 + s * ppc, Y = (h) => gy - h * ppc;
     const D = w.D, R = D / 2;
     // 冬の林の遠景（細い幹を薄く並べる。遠くのものなので、切り株に寄っても大きさは変えない。2026-12-05 桜井スキルの見直し #010・#063）
-    {
+    // 描くのは一度だけで、あとはその絵を写す（地面より下は、このあと地面の絵で隠れる）
+    if (!geo.enkei || geo.enkei.W !== W || geo.enkei.H !== H) {
+      const cv = document.createElement('canvas'), q = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.ceil(W * q); cv.height = Math.ceil(H * q);
+      const keep = ctx; ctx = cv.getContext('2d'); ctx.scale(q, q);
       let sd = 97; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-      const horizon = H * 0.72;
       for (let layer = 0; layer < 2; layer++) {
-        const n = layer ? 9 : 14, a = layer ? 0.28 : 0.14, wMax = layer ? 9 : 5;
+        const n = layer ? 9 : 14, wMax = layer ? 9 : 5;
         for (let i = 0; i < n; i++) {
           const x = (i + 0.2 + rnd() * 0.6) / n * W, tw = 2 + rnd() * wMax;
-          ctx.globalAlpha = a; ctx.fillStyle = S.main;
-          ctx.fillRect(x - tw / 2, 0, tw, horizon + (layer ? 18 : 6));
-          ctx.strokeStyle = S.main; ctx.lineWidth = 1;
-          for (let k = 0; k < 3; k++) { const y = H * (0.08 + rnd() * 0.4), sgn = rnd() < 0.5 ? -1 : 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + sgn * (10 + rnd() * 22), y - 8 - rnd() * 14); ctx.stroke(); }
+          ctx.globalAlpha = layer ? 0.5 : 0.28;
+          trunkStrip(x - tw / 2, 0, tw, H);
+          ctx.fillStyle = S.main;
+          for (let k = 0; k < 3; k++) { const y = H * (0.08 + rnd() * 0.4), sgn = rnd() < 0.5 ? -1 : 1; eda(x, y, x + sgn * (10 + rnd() * 22), y - 8 - rnd() * 16, Math.max(1.4, tw * 0.3)); }
         }
       }
-      ctx.globalAlpha = 1;
-      const snow = ctx.createLinearGradient(0, horizon, 0, H);
-      snow.addColorStop(0, 'rgba(243,242,238,0)'); snow.addColorStop(1, 'rgba(243,242,238,0.9)');
-      ctx.fillStyle = snow; ctx.fillRect(0, horizon, W, H - horizon);
+      ctx = keep; geo.enkei = { W, H, cv };
     }
+    ctx.drawImage(geo.enkei.cv, 0, 0, W, H);
     // 地面
-    ctx.fillStyle = C.season.fuyu.main; ctx.globalAlpha = 0.25; ctx.fillRect(0, gy, W, H - gy); ctx.globalAlpha = 1;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, gy, W, H - gy); ctx.clip(); jimen(e.yuki, 0, gy, 360, gy); ctx.restore();
     ctx.strokeStyle = C.hi; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
 
     const uh = w.uke.h || 0, ud = w.uke.depth * D, od = w.oi.depth * D, oh = w.oi.h || uh + 2;
@@ -422,7 +464,8 @@ export function createView2D(canvas, img) {
     ctx.lineTo(X(-R), Y(cutH));
     if (ud > 0) { ctx.lineTo(X(-R), Y(uh)); ctx.lineTo(X(-R + ud), Y(uh)); ctx.lineTo(X(-R), Y(uh + ud * 0.9)); }
     ctx.closePath(); ctx.clip('evenodd');
-    trunkStrip(X(-R), Y(topH), D * ppc, (topH - cutH) * ppc);
+    // 切り口のそばの樹皮が切り株とそろうように、切り口から上へ貼る
+    ctx.save(); ctx.translate(0, Y(cutH)); ctx.scale(1, -1); trunkStrip(X(-R), 0, D * ppc, (topH - cutH) * ppc); ctx.restore();
     roundShade(X(0), R * ppc, Y(topH), (topH - cutH) * ppc);
     ctx.restore();
     ctx.restore();
