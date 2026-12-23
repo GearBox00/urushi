@@ -97,6 +97,9 @@ export function createKaki(opts = {}) {
   patch.width = PATCH.w; patch.height = PATCH.h;
   const sctx = scars.getContext('2d');
   const pctx = patch.getContext('2d');
+  let guideKey = '';
+  let guide3d = null; // 立体で使う案内の絵（立体を開いたときだけ作る）
+  const GUIDE_K = 3;
   const depth = new Float32Array(SC_COLS * SC_ROWS); // 削った深さ（0＝削っていない）
 
   const s = {
@@ -562,6 +565,12 @@ export function createKaki(opts = {}) {
 
   function draw() {
     pctx.clearRect(0, 0, PATCH.w, PATCH.h);
+    drawGlow(); pctx.drawImage(scars, 0, 0); drawGuide(pctx); drawDrops();
+    const gk = [s.phase, s.tool, s.fx0, s.grooveV, s.smears.length ? Math.floor(s.time * 12) : ''].join();
+    if (guide3d && gk !== guideKey) { guideKey = gk; const g = guide3d.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, guide3d.width, guide3d.height); g.setTransform(GUIDE_K, 0, 0, GUIDE_K, 0, 0); drawGuide(g); } // 立体では、案内だけを別の絵にして重ねる
+  }
+
+  function drawGlow() {
     {
       // その日に掻く所のまわりを、ほのかに明るくする（触る所を一目で分かるように。2026-12-05 桜井スキルの見直し #030）
       const f = frame(), fx = (pxX(f.x0) + pxX(f.x1)) / 2, fy = (pxY(f.v0) + pxY(f.v1)) / 2;
@@ -572,7 +581,9 @@ export function createKaki(opts = {}) {
       pctx.fillStyle = g; pctx.fillRect(-rx, -rx, rx * 2, rx * 2);
       pctx.restore();
     }
-    pctx.drawImage(scars, 0, 0);
+  }
+
+  function drawGuide(pctx) {
     if (s.phase === 'work') {
       // 削れる範囲（点線）
       pctx.save(); pctx.setLineDash([5, 6]); pctx.strokeStyle = 'rgba(241,235,221,0.85)'; pctx.lineWidth = 1.6;
@@ -593,6 +604,9 @@ export function createKaki(opts = {}) {
       pctx.beginPath(); pctx.moveTo(pxX(m.x0), pxY(m.v0)); pctx.lineTo(pxX(m.x1), pxY(m.v1)); pctx.stroke();
     }
     pctx.restore();
+  }
+
+  function drawDrops() {
     for (const d of s.drops) {
       if (d.taken || d.lost) continue;
       const r = dropR(d) * PX_PER_CM;
@@ -613,7 +627,11 @@ export function createKaki(opts = {}) {
   if (opts.demo) startDemo(); else startRound();
   return {
     patch, state, setTool, pointer, update, action, nextRound, snapshot, restore, store, practiceAt,
-    world: () => ({ kind: 'trunk', patch, focusV: s.grooveV + 0.3, rain: s.rain }),
+    world: () => ({
+      kind: 'trunk', patch, focusV: s.grooveV + 0.3, rain: s.rain, scars, down: s.down, tool: s.tool, load: s.load, newV: s.grooveV, guideKey,
+      guide: () => { if (!guide3d) { guide3d = document.createElement('canvas'); guide3d.width = PATCH.w * GUIDE_K; guide3d.height = PATCH.h * GUIDE_K; draw(); } return guide3d; },
+      drops: () => s.drops.filter((d) => !d.taken && !d.lost).map((d) => ({ x: d.x, v: dropV(d), v0: d.v, r: dropR(d), brown: dropBrown(d) })),
+    }),
     // 点検用：雫の位置（cm）・いまの高さ・大きさ。画面の動きには使わない
     debugDrops: () => s.drops.map((d) => ({ x: +d.x.toFixed(2), v: +dropV(d).toFixed(2), r: +dropR(d).toFixed(3), taken: !!d.taken, lost: !!d.lost })),
     redoRound() {

@@ -85,7 +85,7 @@ function drawFx(dt, raining) {
     fctx.stroke();
   } else rainLines = [];
   const cst = scene0State;
-  if (cst && cst.carrying && ptr && scene && scene.store) { // 漆掻きの場面だけ
+  if (cst && cst.carrying && ptr && scene && scene.store && mode !== '3d') { // 漆掻きの場面だけ（立体では、立体のヘラに載せて見せる）
     // 運んでいる漆：指の先に、ヘラと乳白の雫を描く
     const r = 5 + Math.min(10, cst.load * 3);
     fctx.strokeStyle = '#6E6358'; fctx.lineWidth = 3; fctx.lineCap = 'round';
@@ -510,8 +510,9 @@ async function setMode(m) {
   if (m === '3d' && !view3d) {
     $('loading').hidden = false;
     try {
-      const [{ createView3D }, bark] = await Promise.all([import('./view3d.js'), load('img/bark3d.webp')]);
-      view3d = createView3D($('v3d'), bark);
+      const { createView3D, IMAGES } = await import('./view3d.js');
+      const imgs = await Promise.all(IMAGES.map((n) => load(`img/3d/${n}.webp`)));
+      view3d = createView3D($('v3d'), Object.fromEntries(IMAGES.map((n, i) => [n, imgs[i]])));
     } catch (e) {
       $('loading').textContent = '立体の表示を読み込めませんでした。通信の状態を確かめて、もう一度お試しください。';
       console.error(e); mode = '2d'; $('c2d').hidden = false; $('v3d').hidden = true;
