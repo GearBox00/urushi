@@ -76,6 +76,15 @@ ol.steps li { margin-bottom: 8px; }
 .p-dougu dl > div:not(.e-ari) { display: grid; grid-template-columns: 7em minmax(0, 1fr); column-gap: 16px; }
 .p-dougu dl > div:not(.e-ari) small { display: block; margin: 0; }
 
+/* 溝を1本掻く順（DESIGN.md 14章）：立体の画面を4枚、番号の順に */
+.tejun { margin: 48px 0 0; }
+.tejun ol { list-style: none; counter-reset: t; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tejun li { counter-increment: t; font-size: 14px; line-height: 1.7; }
+.tejun li img { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+.tejun li span { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); }
+.tejun li span::before { content: counter(t); font-weight: 700; }
+.tejun figcaption { margin-top: 16px; font-size: 14px; line-height: 1.7; color: var(--juhi); }
+
 /* ---- 写真（DESIGN.md 10-2） ---- */
 .shashin { margin: 24px 0; }
 .shashin img { display: block; width: 100%; height: auto; }
