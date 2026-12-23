@@ -346,7 +346,7 @@ export function createKaki(opts = {}) {
 
     if (r.mesashi) {
       setPhase('mesashi');
-      s.message = guide('mesashi', 'メサシ（カンナの尖った刃）で、溝の中に小さな切り込みを入れます。溝を指で軽く押すと、そこに切り込みが入ります。3〜4か所が目安です。', '溝を押して、切り込みを3〜4か所入れます。');
+      s.message = guide('mesashi', 'メサシ（カンナの尖った刃）で、溝の中に小さな切り込みを入れます。溝を指で軽く押すと、そこに切り込みが入ります。3\u2060〜\u20604か所が目安です。', '溝を押して、切り込みを3\u2060〜\u20604か所入れます。');
     } else startNijimu();
   }
 
@@ -575,8 +575,9 @@ export function createKaki(opts = {}) {
     pctx.drawImage(scars, 0, 0);
     if (s.phase === 'work') {
       // 削れる範囲（点線）
-      pctx.save(); pctx.setLineDash([3, 7]); pctx.strokeStyle = COL.area; pctx.lineWidth = 1.2;
+      pctx.save(); pctx.setLineDash([5, 6]); pctx.strokeStyle = 'rgba(241,235,221,0.85)'; pctx.lineWidth = 1.6;
       for (const x of [SCRAPE.x0, SCRAPE.x1]) { pctx.beginPath(); pctx.moveTo(pxX(x), 0); pctx.lineTo(pxX(x), PATCH.h); pctx.stroke(); }
+      if (s.tool === 'kama') { pctx.setLineDash([]); pctx.fillStyle = 'rgba(241,235,221,0.95)'; pctx.font = "700 13px 'Zen Kaku Gothic New', sans-serif"; pctx.textAlign = 'left'; pctx.textBaseline = 'top'; const lw = pctx.measureText('削れる範囲').width; pctx.fillStyle = '#2A2622'; pctx.fillRect(pxX(SCRAPE.x0), 0, lw + 12, 20); pctx.fillStyle = '#F1EBDD'; pctx.fillText('削れる範囲', pxX(SCRAPE.x0) + 6, 3); } // 点線の意味を書く
       pctx.restore();
       // その日に彫れる枠（飴色）
       const f = frame();

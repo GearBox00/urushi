@@ -12,7 +12,7 @@ body {
   font-family: var(--hon); font-size: 16px; line-height: 1.85;
   -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3 { font-family: var(--dai); font-weight: 400; line-height: 1.4; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--dai); font-weight: 400; line-height: 1.4; text-wrap: balance; word-break: auto-phrase; }
 p { margin: 0 0 16px; text-wrap: pretty; }
 a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--mizo); outline-offset: 3px; }
@@ -26,11 +26,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 /* 溝1本＝1ページ（9-1 の2・3、10-6）。カマの削り跡に文字を置き、下にカンナの溝を彫る。絵は tools/make_kezuri.py */
 .hen a, .hen .koko {
   display: block; position: relative; text-decoration: none; color: var(--mizo);
-  margin-left: calc(var(--d) * var(--step) + var(--yure)); padding: 8px 16px 20px 32px; min-height: 48px;
+  margin-left: calc(var(--d) * var(--step) + var(--yure)); padding: 8px 16px 20px 40px; min-height: 48px;
   background: var(--e) 0 0 / 100% 100% no-repeat;
 }
 .hen a::after, .hen .koko::after { /* 彫った溝 */
-  content: ''; position: absolute; left: 20px; right: 10px; bottom: 5px; height: 11px;
+  content: ''; position: absolute; left: 24px; right: 10px; bottom: 5px; height: 11px;
   background: var(--m) 0 0 / 100% 100% no-repeat; transform: rotate(var(--kata));
 }
 .hen [style*="--d:0"] { --e: url(../img/kezuri0.webp); --m: url(../img/mizo0.webp); --yure: 0px; --kata: 0deg; }

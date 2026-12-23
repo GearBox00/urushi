@@ -219,7 +219,10 @@ export function createView2D(canvas, img, e = {}) {
             leaflet(0,y,len,0.085,-1.05+(rnd()-0.5)*0.25,(b+j)%3);
             leaflet(0,y+0.045,len*0.92,0.08,1.05+(rnd()-0.5)*0.25,(b+j+1)%3);
           }
-          c.globalAlpha=1;leaflet(0,reach*0.79,0.29,0.09,0,b%3);c.restore();
+          c.globalAlpha=1;leaflet(0,reach*0.79,0.29,0.09,0,b%3);
+          // 幹の縁に葉をかぶせる（切り株に葉が付いたように見えないように。幹の太さは見えるまま。DESIGN.md 11-4 の3）
+          for(const [dx,sp] of [[-0.35,-0.5],[0.35,0.55]]) leaflet(r*dx,r*0.42,Math.max(0.2,r*1.05),Math.max(0.06,r*0.28),sp+(rnd()-0.5)*0.4,(b+1)%3);
+          c.restore();
         }
         c.restore();
       }
@@ -375,13 +378,14 @@ export function createView2D(canvas, img, e = {}) {
       if (!w.grass[j * G.n + i]) continue;
       const x = TX(w, G.x0 + i * G.size), y = TZ(w, G.z0 + j * G.size);
       for (let q = 0; q < 5; q++) {
-        const bx = x + ((i * 7 + q * 13) % 10) / 10 * cs, by = y + ((j * 11 + q * 7) % 10) / 10 * cs, t = (i * 3 + j * 5 + q) % 4;
+        const h = (n) => { const v = Math.sin((i * 12.9898 + j * 78.233 + q * 37.719 + n) * 1.7) * 43758.5453; return v - Math.floor(v); }; // 並びがそろわないように散らす
+        const bx = x + h(1) * cs, by = y + h(2) * cs, t = (i * 3 + j * 5 + q) % 4;
         ctx.fillStyle = t ? main : C.season.shoka.main;
         for (const d of [-4, 0.5, 4.5]) eda(bx, by + 5, bx + d + (q % 2 ? 1 : -1), by - 6 + Math.abs(d) * 0.6, 2.4);
       }
     }
     // 切り株
-    kirikabu(TX(w, 0), TZ(w, 0), Math.max(10, 0.08 * geo.k));
+    kirikabu(TX(w, 0), TZ(w, 0), Math.max(14, 0.145 * geo.k)); // 実際の1.8倍（DESIGN.md 11-4 の4）
     for (const q of w.sprouts) sprout(w, q);
   }
 

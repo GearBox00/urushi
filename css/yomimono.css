@@ -1,6 +1,9 @@
 /* 読み物のページ（DESIGN.md 9-1 の5〜7）：幹の横長の切れ端に、開いた溝と題。節の見出しは、ページの中身で形を変える */
-.atama { background: var(--juhi) url(../img/miki_yoko.webp) 50% 50% / auto 100%; padding: 24px 16px 24px 24px; }
+.atama { background: var(--juhi) url(../img/miki_yoko.webp) 50% 50% / auto 100%; padding: 24px 16px; overflow: hidden; }
 .atama .hen { max-width: 680px; margin: 0 auto; }
+/* 題の字の左端を本文にそろえ、溝の長さの差は右側で付ける（DESIGN.md 11-1） */
+.atama .koko { margin-left: -24px; margin-right: calc(var(--d) * var(--step) * 0.5); padding-left: 24px; }
+.atama .koko::after { left: 16px; }
 .atama h1 { font-size: 22px; margin: 0; }
 .page { max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
 .lead { font-size: 16px; margin: 0 0 24px; }
@@ -14,6 +17,8 @@
 .sec h3 { font-size: 16px; margin: 24px 0 8px; }
 sup { font-size: 12px; line-height: 0; color: var(--juhi); }
 b { font-weight: 700; }
+td, dd, li { text-wrap: pretty; }
+.sou .name { word-break: auto-phrase; }
 
 table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 14px; line-height: 1.75; }
 th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--sen); }
@@ -56,8 +61,8 @@ ol.steps li { margin-bottom: 8px; }
 .p-sanchi .sec h2 { font-size: 32px; margin-bottom: 0; }
 .p-sanchi .sec:first-of-type h2, .p-sanchi .sec:last-of-type h2 { font-size: 22px; margin-bottom: 8px; }
 /* 本物にふれる：場所の名前で引く */
-.p-fureru .sec h2 { font-size: 16px; padding-top: 8px; border-top: 6px solid var(--mizo); }
-.p-fureru .sec h3 { font-family: var(--dai); font-weight: 400; font-size: 22px; }
+.p-fureru .sec h2 { font-size: 22px; padding-top: 8px; border-top: 6px solid var(--mizo); }
+.p-fureru .sec h3 { font-family: var(--dai); font-weight: 400; font-size: 16px; }
 /* このサイトについて：ふつうの文 */
 .p-about .sec { margin-top: 24px; }
 .p-about .sec h2 { font-size: 16px; margin-bottom: 8px; }
@@ -73,13 +78,13 @@ ol.steps li { margin-bottom: 8px; }
 /* ---- 写真（DESIGN.md 10-2） ---- */
 .shashin { margin: 24px 0; }
 .shashin img { display: block; width: 100%; height: auto; }
-.shashin figcaption { margin-top: 8px; font-size: 14px; line-height: 1.7; }
+.shashin figcaption { word-break: auto-phrase; margin-top: 8px; font-size: 14px; line-height: 1.7; }
 .shashin small { display: block; font-size: 12px; color: var(--juhi); }
 .narabe { display: grid; grid-template-columns: minmax(0, 714fr) minmax(0, 816fr); gap: 16px; } /* 2枚の高さがそろう幅の比 */
 .narabe .shashin { margin-top: 8px; }
 
 .chizu { width: 100%; max-width: 440px; height: auto; display: block; margin: 16px 0 8px; }
-.chizu text { font-family: var(--hon); font-weight: 700; font-size: 12px; fill: var(--mizo); }
+.chizu text { paint-order: stroke; stroke: var(--ji); stroke-width: 4px; font-family: var(--hon); font-weight: 700; font-size: 12px; fill: var(--mizo); }
 
 /* ===== 図（DESIGN.md 8-6） ===== */
 .zu { margin: 24px 0; padding: 0; }
@@ -87,8 +92,7 @@ ol.steps li { margin-bottom: 8px; }
 .zu figcaption { font-size: 14px; color: var(--juhi); line-height: 1.7; margin-top: 8px; }
 .sou { list-style: none; margin: 0; padding: 0; }
 .sou li { display: grid; grid-template-columns: minmax(72px, 30%) minmax(0, 1fr); column-gap: 16px; align-items: stretch; font-size: 14px; line-height: 1.5; }
-.sou .band { display: block; } .sou .name { align-self: center; padding: 4px 0; } /* 層はすき間なく重ねる */
-.sou b { margin-right: 8px; }
+.sou .band { display: block; } .sou .name { align-self: center; padding: 4px 0; display: grid; grid-template-columns: 4.5em minmax(0, 1fr); } /* 層はすき間なく重ねる */
 .sou .kasho .band { min-height: 6px; background: #C9A84C; }
 .sou .uwa .band { min-height: 24px; background: #14110F; }
 .sou .naka .band { min-height: 24px; background: #3A2A24; }
@@ -107,6 +111,8 @@ ol.steps li { margin-bottom: 8px; }
 
 @media (min-width: 960px) {
   .atama { padding: 48px 24px; }
+  .atama .koko { margin-left: -40px; margin-right: calc(var(--d) * var(--step)); padding-left: 40px; }
+  .atama .koko::after { left: 24px; }
   .atama h1 { font-size: 32px; }
   .page { padding: 48px 0 88px; }
   .sec { margin-top: 88px; }

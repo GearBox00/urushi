@@ -40,8 +40,7 @@ h1, h2 { font-weight: 400; }
 
 /* 上：季節の名（縦書き）・場面の名・タカッポ・切り替え */
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0 16px; padding: 8px 16px 0; border-bottom: 1px solid var(--line); }
-.season { grid-row: 1 / 3; writing-mode: vertical-rl; margin: 0; min-height: 72px; font-family: var(--dai); font-size: 32px; line-height: 1; }
-.season.long { font-size: 22px; }
+.season { grid-row: 1 / 5; writing-mode: vertical-rl; margin: 0; min-height: 72px; font-family: var(--dai); font-size: 32px; line-height: 1; }
 .round { font-family: var(--dai); font-size: 16px; line-height: 1.4; }
 .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .health { display: flex; align-items: center; gap: 8px; font-size: 12px; }
@@ -54,14 +53,16 @@ h1, h2 { font-weight: 400; }
 .toshi-dots i.done { background: var(--ink); opacity: 1; }
 .toshi-dots i.now { background: var(--ame); border-color: var(--ame); opacity: 1; }
 .toshi-ato { font-variant-numeric: tabular-nums; }
-.side-row { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 24px; }
+.side-row { grid-column: 2 / -1; display: flex; justify-content: flex-end; gap: 24px; }
 .mode { display: flex; border: 1px solid var(--ink); }
 .mode button { background: none; border: 0; padding: 0 16px; min-height: 40px; }
 .mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
 .intro-btns { margin-top: 8px; }
 .textbtn { background: none; border: 0; padding: 8px 0; min-height: 44px; display: inline-flex; align-items: center; color: inherit; font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.textbtn.small { font-size: 12px; min-height: 40px; padding: 0; }
+.textbtn.small { padding: 0; }
+/* 最初の画面では、下の案内に同じ入口があるので上は出さない（DESIGN.md 11-1 の6） */
+.app:has(.intro:not([hidden])) :is(#menuOpen, #toSite) { display: none; }
 .primary { background: var(--ink); color: var(--bg); border: 0; padding: 8px 24px; min-height: 48px; font-family: var(--dai); font-size: 16px; }
 #action { font-weight: 700; }
 
@@ -123,8 +124,8 @@ body[data-season="seika"] .sheet, body[data-season="seika"] .intro { border-top-
 .s-fig { margin: 16px 0; }
 .s-fig canvas { display: block; width: 100%; height: auto; }
 .s-fig figcaption { font-size: 12px; margin-top: 8px; }
-.s-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0; max-width: 440px; text-align: center; }
-.s-bar-track { display: block; position: relative; width: 48px; height: 88px; margin: 0 auto 8px; border: 2px solid var(--ink); border-top: 0; }
+.s-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
+.s-bar-track { display: block; position: relative; width: 48px; height: 88px; margin: 0 0 8px; border: 2px solid var(--ink); border-top: 0; }
 .s-bar-track i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--nama); border-top: 2px solid var(--katsu); }
 body[data-season="seika"] .s-bar-track i { background: var(--ame); }
 .s-bar-label { display: block; font-family: var(--dai); font-size: 16px; line-height: 1.4; }
@@ -148,7 +149,7 @@ body[data-season="seika"] .s-bar-track i { background: var(--ame); }
 
 /* PC：左に幹、右に帯・案内・道具・結果（DESIGN.md 9-7 の2） */
 @media (min-width: 960px) {
-  .app { max-width: none; grid-template-columns: 60fr 40fr; grid-template-rows: auto auto minmax(0, 1fr); }
+  .app { max-width: none; grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 520px); grid-template-rows: auto auto minmax(0, 1fr); }
   .stage { grid-area: 1 / 1 / 4 / 2; }
   .top { grid-area: 1 / 2; padding: 24px 24px 8px; } .guide { grid-area: 2 / 2; border-top: 0; padding: 24px; font-size: 16px; min-height: 160px; }
   .app:has(.tools:not([hidden])) .guide { height: 220px; }

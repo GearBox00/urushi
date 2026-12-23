@@ -24,25 +24,24 @@
 .hanashi { padding: 24px 16px 24px; }
 h1 { font-size: 32px; margin: 0 0 16px; }
 .hanashi p { margin: 0 0 8px; }
-.miki { margin-left: 24px; padding: 88px 16px 88px 16px; background: url(img/miki.webp) 50% 0 / 100% auto repeat-y; }
-/* 幹の上下は、筆のかすれた端にする（四角く切らない） */
-.miki { -webkit-mask: url(img/kasure_ue.webp) 0 0 / 100% 72px no-repeat, url(img/kasure_shita.webp) 0 100% / 100% 72px no-repeat, linear-gradient(#000 0 0) 0 50% / 100% calc(100% - 142px) no-repeat; mask: url(img/kasure_ue.webp) 0 0 / 100% 72px no-repeat, url(img/kasure_shita.webp) 0 100% / 100% 72px no-repeat, linear-gradient(#000 0 0) 0 50% / 100% calc(100% - 142px) no-repeat; }
+/* スマホは、幹に寄って画面の幅いっぱいに見せる（左右の輪郭は画面の外。DESIGN.md 11-1） */
+.miki { padding: 48px 16px; background: url(img/miki.webp) 50% 0 / 112% auto repeat-y; }
 .hen { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .hen li:nth-child(3n) { margin-top: -4px; } .hen li:nth-child(4n+2) { margin-top: 4px; }
 /* 掻いたばかりの溝だけ、漆がにじんでたまる。古い溝の漆は、もう採ったあと */
 .ima a { padding-bottom: 44px; }
 .ima a::after { bottom: 28px; }
 .shizuku { position: absolute; left: 20px; right: 10px; bottom: 12px; height: 22px; }
-.shizuku i { position: absolute; top: 0; left: var(--x); width: var(--w); height: calc(var(--w) * 1.5); border-radius: 50% / 66% 66% 34% 34%; background: var(--nama); border: 1px solid var(--ame); transform-origin: 50% 0; animation: nijimu 12s ease-in-out infinite; animation-delay: var(--t); }
-@keyframes nijimu { 0% { transform: scale(0.6, 0.3); opacity: 0; background: #F1EBDD; } 12% { opacity: 1; } 45% { transform: scale(1); background: #F1EBDD; } 80% { background: #A8692E; opacity: 1; } 92% { background: #6B4A2B; opacity: 1; } 100% { transform: scale(1); background: #6B4A2B; opacity: 0; } }
+.shizuku i { position: absolute; top: 0; left: var(--x); width: var(--w); height: calc(var(--w) * 1.5); border-radius: 50% / 66% 66% 34% 34%; background: var(--nama); border: 1px solid var(--katsu); transform-origin: 50% 0; animation: nijimu 12s ease-in-out infinite; animation-delay: var(--t); }
+@keyframes nijimu { 0% { transform: scale(0.6, 0.3); opacity: 0; background: #F1EBDD; } 12% { opacity: 1; } 70% { transform: scale(1); background: #F1EBDD; } 88% { background: #A8692E; opacity: 1; } 95% { background: #6B4A2B; opacity: 1; } 100% { transform: scale(1); background: #6B4A2B; opacity: 0; } }
 @media (min-width: 960px) {
   body { display: grid; grid-template-columns: minmax(0, 1fr) 460px 88px; grid-template-rows: auto 1fr auto; min-height: 100vh; }
   .kami { grid-area: 1 / 1; } .ashi { grid-area: 3 / 1; }
   main { display: contents; }
-  .hanashi { grid-area: 2 / 1; padding: 88px 48px 48px; max-width: 680px; }
+  .hanashi { grid-area: 2 / 1; padding: 48px; max-width: 680px; align-self: center; }
   h1 { font-size: 56px; margin-bottom: 24px; }
   .hanashi p { max-width: 440px; }
-  .miki { grid-area: 1 / 2 / 4 / 3; margin: 0; padding: 48px 24px 48px 24px; -webkit-mask: none; mask: none; }
+  .miki { grid-area: 1 / 2 / 4 / 3; margin: 0; padding: 48px 24px; background-size: 100% auto; }
 }
 @media (prefers-reduced-motion: reduce) { .shizuku i { animation: none; } }
 </style>
@@ -52,7 +51,7 @@ h1 { font-size: 32px; margin: 0 0 16px; }
 <main>
   <section class="hanashi">
     <h1>一本の木の、<br>最後の一年</h1>
-    <p>漆は、ウルシの木の樹液です。植えて15〜20年たった木に溝を彫り、にじみ出たところをすくいます。</p>
+    <p>漆は、ウルシの木の樹液です。植えて15&#8288;〜&#8288;20年たった木に溝を彫り、にじみ出たところをすくいます。</p>
     <p>一本の木から一年に採れるのは約200gです。採り終えた木は伐り、根から出る芽を次の木に育てます。</p>
     <p>漆掻きの溝は、下から上へ、回を重ねるごとに長くなります。この幹の溝は、1本ごとに読み物へつながっています。</p>
   </section>
@@ -69,6 +68,6 @@ h1 { font-size: 32px; margin: 0 0 16px; }
     </ol>
   </nav>
 </main>
-<footer class="ashi"><a href="about/">このサイトについて</a><p>自社の企画として作っています。</p></footer>
+<footer class="ashi"><a href="about/">このサイトについて</a></footer>
 </body>
 </html>

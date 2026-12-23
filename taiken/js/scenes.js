@@ -59,7 +59,7 @@ export function createErabu(o = {}) {
     if (tooThin(t)) {
       s.sheet = {
         head: `巻き尺を当てると、太さ約${t.d}cm`,
-        lines: ['まだ若い木です。植えてから15年ほど、太さ10〜15cmほどに育った木から掻きます。', sunText + barkText],
+        lines: ['まだ若い木です。植えてから15年ほど、太さ10\u2060〜\u206015cmほどに育った木から掻きます。', sunText + barkText],
         primary: 'ほかの木を探す',
       };
     } else {
@@ -420,8 +420,8 @@ export function createMebuki(o = {}) {
       sfx('ok');
       s.sheet = {
         head: '下刈りが終わりました',
-        lines: [s.lostSprouts ? `芽を${s.lostSprouts}本刈ってしまいました。残った芽から選びます。` : '芽を一本も刈らずに済みました。', 'それから2〜3年。芽は人の背ほどに伸びました。'],
-        primary: '2〜3年後へ',
+        lines: [s.lostSprouts ? `芽を${s.lostSprouts}本刈ってしまいました。残った芽から選びます。` : '芽を一本も刈らずに済みました。', 'それから2\u2060〜\u20603年。芽は人の背ほどに伸びました。'],
+        primary: '2\u2060〜\u20603年後へ',
       };
     }
   }
@@ -453,7 +453,7 @@ export function createMebuki(o = {}) {
         if (q.tagged) { q.tagged = false; s.feedback = 'テープを外しました。'; s.feedbackLevel = 'info'; }
         else if (!q.tested) { s.feedback = '先に「手」で押して、元気な芽かどうか確かめます。'; s.feedbackLevel = 'info'; }
         else if (q.power === 0) { s.feedback = 'その芽は、押すと倒れる弱い芽です。残すのは元気な芽です。'; s.feedbackLevel = 'warn'; sfx('ng'); }
-        else if (sprouts.filter((x) => x.tagged).length >= 3) { s.feedback = '残す芽は2〜3本です。別の芽のテープを外してから巻きます。'; s.feedbackLevel = 'warn'; }
+        else if (sprouts.filter((x) => x.tagged).length >= 3) { s.feedback = '残す芽は2\u2060〜\u20603本です。別の芽のテープを外してから巻きます。'; s.feedbackLevel = 'warn'; }
         else { q.tagged = true; s.feedback = '目印のテープを巻きました。'; s.feedbackLevel = 'good'; sfx('tape'); }
         const n = sprouts.filter((x) => x.tagged).length;
         s.action = n >= 2 ? { label: `ほかの芽を切る（${n}本を残す）` } : null;
@@ -481,7 +481,7 @@ export function createMebuki(o = {}) {
 
   return {
     state: () => ({
-      season: 'mebuki', seasonName: '芽吹き', title: s.step === 'kari' ? '翌春　下刈り' : s.step === 'erabi' ? '2〜3年後　芽を選ぶ' : '芽吹き',
+      season: 'mebuki', seasonName: '芽吹き', title: s.step === 'kari' ? '翌春　下刈り' : s.step === 'erabi' ? '2\u2060〜\u20603年後　芽を選ぶ' : '芽吹き',
       tools: s.step === 'erabi' ? ['te', 'tape'] : s.step === 'kari' ? ['kama'] : null, tool: s.tool, needTool: null,
       step: s.step, tagged: sprouts.filter((x) => x.tagged).length, lostSprouts: s.lostSprouts, ...pick(s),
     }),
@@ -509,7 +509,7 @@ export function createMebuki(o = {}) {
       if (s.step === 'kari') {
         s.step = 'erabi'; s.years = 3; s.tool = 'te';
         for (let i = 0; i < grass.length; i++) grass[i] = Math.random() < 0.25;
-        s.message = '芽を選びます。「手」で芽を押すと、しなり方で強さが分かります。見比べて、元気な芽2〜3本に「テープ」で目印を巻きます。';
+        s.message = '芽を選びます。「手」で芽を押すと、しなり方で強さが分かります。見比べて、元気な芽2\u2060〜\u20603本に「テープ」で目印を巻きます。';
         s.feedback = ''; s.feedbackLevel = '';
       } else if (s.step === 'owari') s.done = true;
     },

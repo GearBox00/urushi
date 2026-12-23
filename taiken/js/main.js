@@ -28,7 +28,7 @@ const TOOL_DEF = {
 
 // マウスで使う画面では「指で」を「マウスで」に言い換える（DESIGN.md 9-7 の6）
 const MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const say = (t) => (MOUSE && t ? t.replace('幹の左側に指を当てたまま押さえると', '幹の左側をマウスで押し続けると').replaceAll('指で', 'マウスで') : t);
+const say = (t) => (MOUSE && t ? t.replace('幹の左側に指を当てたまま押さえると', '幹の左側をマウスで押し続けると').replaceAll('指で', 'マウスで').replaceAll('叩くと', 'クリックすると') : t);
 $('introTry').textContent = say($('introTry').textContent);
 
 const oto = createOto();
@@ -48,7 +48,7 @@ const PRACTICE = [
   { id: 'suehen', label: '末辺', season: '秋', round: 5 },
   { id: 'urame', label: '裏目掻き', season: '秋', round: 7 },
   { id: 'bassai', label: '伐採', season: '冬' },
-  { id: 'mebuki', label: '芽吹き', season: '芽吹き' },
+  { id: 'mebuki', label: '芽吹き', season: '春' },
 ];
 
 // ---------- 保存と再開 ----------
@@ -220,10 +220,10 @@ function showKekka() {
   const m = createMebuki(); m.sheetNext();
   scene = { ...m, pointer: () => false, action() {}, state: () => ({ ...m.state(), title: '結果', message: '', feedback: '', tools: null, action: null, sheet: null, done: false }) };
   const b = totals.byKind;
-  const ratio = totals.grams / IDEAL_FULL;
+  const ratio = totals.grams / IDEAL_FULL, meyasu = Math.round(IDEAL_FULL), wari = Math.round(Number(totals.grams.toFixed(1)) / meyasu * 100); // 割合は、画面に見えている数字から出す
   const title = ratio >= 0.85 ? '一人前の掻き子' : ratio >= 0.65 ? '見習いを卒業した掻き子' : ratio >= 0.45 ? '見習いの掻き子' : 'はじめての掻き子';
   const h = totals.health != null ? totals.health : 100;
-  const healthLine = h >= 70 ? '木を弱らせすぎずに、一年を掻き通しました。' : h >= 40 ? '木はだいぶ弱りました。深い傷を減らすと、後の回でもっと採れます。' : '木はすっかり弱ってしまいました。欲張らずに掻くと、一年の合計はかえって増えます。';
+  const healthLine = h >= 70 ? '木を弱らせすぎずに、一年を掻き通しました。' : h >= 40 ? (ratio >= 0.85 ? '量は採れましたが、木はだいぶ弱りました。' : '目安には届かず、木もだいぶ弱りました。') + '深い傷を減らすと、後の回でもっと採れます。' : '木はすっかり弱ってしまいました。欲張らずに掻くと、一年の合計はかえって増えます。';
   const sproutLine = mebukiResult ? (mebukiResult.perfect ? '芽は、一番元気なものを残せました。' : '芽は、もっと元気なものを残せました。') : '';
   kekkaFigure(totals.scars, (c) => { if (mainSheet && mainSheet.final) { mainSheet.figure = c; lastUi = ''; } });
   mainSheet = {
@@ -232,12 +232,12 @@ function showKekka() {
     // 晴れ舞台にする（2026-12-05 桜井スキルの見直し #095・#198）：一年の傷の絵、季節ごとの棒、細かい説明は「くわしく」にたたむ
     bars: ['shoka', 'seika', 'aki', 'urame'].map((k) => ({ label: KIND_NAME[k], value: b[k] || 0 })),
     lines: [
-      `職人がこの体験と同じ回数を、木を弱らせずに掻いた目安は約${Math.round(IDEAL_FULL)}gです。その${Math.round(ratio * 100)}%を採りました。`,
+      `職人がこの体験と同じ回数を、木を弱らせずに掻いた目安は約${meyasu}gです。その${wari}%を採りました。`,
       healthLine,
+      '本物は6月から10月まで約20回掻くので、1本の木から1年で約200g（牛乳瓶1本分ほど）になります。',
     ].filter(Boolean),
     more: [
       treeLine(totals.tree), sproutLine,
-      '本物は、6月から10月まで約20回掻いて、1本の木から1年で約180〜200g（牛乳瓶1本分ほど）です。',
       'いま日本で使われる漆のうち、国産は約5.7%です（2024年）。',
     ].filter(Boolean),
     // 結果の内容に合う読み物へのリンク（体験からサイトへ戻る道。2026-12-01 ユーザー指示）
@@ -349,9 +349,9 @@ function updateUi(st) {
   lastUi = key;
   document.body.dataset.season = st.season;
   $('season').textContent = st.seasonName;
-  $('season').classList.toggle('long', st.seasonName.length > 2);
   $('round').textContent = chapter === 0 && !practice ? '漆をとってみる' : st.title + (practice ? '（練習）' : '');
   $('grams').textContent = gramsNow.toFixed(1);
+  $('takaSum').hidden = !(gramsNow > 0) || chapter === 0 || !!(sheet && sheet.final); // 合計は、漆を採ったあとだけ（DESIGN.md 11-1 の7）
   // 一年の進みと、一人前（最後の称号の基準：目安の85%）まであと何g（通しの漆掻きの章だけ。2026-12-05 桜井スキルの見直し #023 目の前のご褒美）
   const showToshi = inKaki && !practice;
   $('toshi').hidden = !showToshi;
@@ -366,13 +366,13 @@ function updateUi(st) {
   // 木の元気（漆掻きの章だけ）
   $('health').hidden = health == null;
   if (health != null) { $('healthBar').style.width = `${health}%`; $('health').classList.toggle('low', health < 30); }
-  $('msg').textContent = say(st.message);
+  $('msg').textContent = say(mode === '3d' || !st.message ? st.message : st.message.replace(/立体では、[^。]*。/g, '')); // 立体の操作は、立体のときだけ案内する
   const fb = $('feedback');
   fb.textContent = st.feedback; fb.dataset.level = st.feedbackLevel || '';
   const act = $('action');
   act.hidden = !st.action; act.textContent = st.action ? st.action.label : '';
   $('sound').setAttribute('aria-pressed', String(oto.on));
-  $('sound').textContent = oto.on ? '音あり' : '音なし';
+  $('sound').textContent = oto.on ? '音：入' : '音：切';
   renderTools(st);
   const el = $('sheet');
   if (!sheet) { el.hidden = true; el._sheet = null; return; }
@@ -543,7 +543,7 @@ function showIntro() {
       : CHAPTERS[saved.chapter];
     resume.textContent = `続きから（${where}）`;
     resume.onclick = async () => { intro.hidden = true; if (saved.mode === '3d' && mode !== '3d') await setMode('3d'); await startChapter(saved.chapter, saved); };
-    $('begin').classList.replace('primary', 'textbtn');
+    $('begin').classList.replace('primary', 'textbtn'); $('begin').textContent = 'はじめから';
   } else resume.hidden = true;
   $('begin').onclick = async () => { clearSave(); intro.hidden = true; totals = emptyTotals(); mebukiResult = null; await startChapter(1); };
 }

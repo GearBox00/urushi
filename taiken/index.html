@@ -29,7 +29,7 @@
     <h1 class="season" id="season">初夏</h1>
     <div class="status">
       <p class="round" id="round">漆をとってみる</p>
-      <p class="taka">タカッポ <span class="num" id="grams">0.0</span> g</p>
+      <p class="taka" id="takaSum" hidden>合計 <span class="num" id="grams">0.0</span> g</p>
       <div class="health" id="health" hidden><span class="health-label">木の元気</span><span class="health-track"><span class="health-bar" id="healthBar"></span></span></div>
     </div>
     <div class="side">
@@ -41,8 +41,8 @@
     <div class="toshi" id="toshi" hidden><span class="toshi-dots" id="toshiDots" role="img"></span><span class="toshi-ato" id="toshiAto"></span></div>
     <div class="side-row">
       <button type="button" id="menuOpen" class="textbtn small">場面を選ぶ</button>
-      <button type="button" id="sound" class="textbtn small" aria-pressed="true">音あり</button>
-      <a class="textbtn small" href="../">漆について</a>
+      <button type="button" id="sound" class="textbtn small" aria-pressed="true">音：入</button>
+      <a class="textbtn small" id="toSite" href="../">漆について</a>
     </div>
   </header>
 
@@ -69,11 +69,11 @@
   <section class="intro" id="intro" hidden>
       <p class="intro-try" id="introTry">幹の溝から、乳白色の漆がにじんでいます。指で溝をなぞって、すくってみてください。</p>
       <p>15年育った一本のウルシの木の、最後の一年です。</p>
-      <p>初夏から秋まで漆を採り、冬に木を伐り、春に次の木になる芽を選びます。12〜15分ほど。章ごとに、途中から続けられます。</p>
+      <p>初夏から秋まで漆を採り、冬に木を伐り、春に次の木になる芽を選びます。12&#8288;〜&#8288;15分ほど。章ごとに、途中から続けられます。</p>
       <p><b>かぶれに注意</b>　漆は肌に付くと、かぶれることがあります。職人は肌を出さずに作業します。</p>
       <div class="intro-btns">
         <button type="button" id="resume" class="primary" hidden></button>
-        <button type="button" id="begin" class="primary">はじめから</button>
+        <button type="button" id="begin" class="primary">はじめる</button>
         <button type="button" id="menuOpen2" class="textbtn">場面を選んで遊ぶ</button>
         <a class="textbtn" href="../">漆について読む</a>
       </div>
